@@ -1,0 +1,964 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>A320 Performance Calculator</title>
+  <link rel="shortcut icon" href="tailogo-eve.png" type="image/x-icon">
+  <style>
+    :root {
+      --primary: #ffcc00;
+      --secondary:#4d4c4c;
+      --accent: #FF9500;
+      --dark: #1C1C1E;
+      --light: #F2F2F7;
+      --danger: #FF3B30;
+      --success: #34C759;
+      --zone-color: rgba(0, 119, 255, 0.1);
+      --zone-border: rgba(0, 119, 255, 0.3);
+    }
+    
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+    
+    body {
+      font-family: 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+      background-color: #f5f5f7;
+      color: var(--dark);
+      line-height: 1.6;
+    }
+    
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 20px;
+    }
+    
+    header {
+      background-color: #dfb300;
+      color: white;
+      padding: 25px 0;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+
+      top: 0;
+      left: 0;
+      right: 0;
+      width: 100%;
+      z-index: 1000;
+    }
+    
+    .header-content {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0 20px;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+        
+        .logo {
+            display: flex;
+            align-items: center;
+        }
+        
+        .logo img {
+            height: 40px;
+            margin-right: 15px;
+        }
+        
+        .logo h1 {
+            font-size: 24px;
+            font-weight: 600;
+        }
+        
+        nav ul {
+            display: flex;
+            list-style: none;
+        }
+        
+        nav ul li {
+            margin-left: 20px;
+        }
+        
+        nav ul li a {
+            color: white;
+            text-decoration: none;
+            font-weight: 500;
+            transition: opacity 0.3s;
+        }
+        
+        nav ul li a:hover {
+            opacity: 0.8;
+        }
+    #cg-send{
+      margin-top:15px;
+      position:relative;
+    }
+    .tabs {
+      display: flex;
+      background: white;
+      border-radius: 10px;
+      overflow: hidden;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+      margin-bottom: 30px;
+    }
+    
+    .tab {
+      flex: 1;
+      text-align: center;
+      padding: 15px;
+      cursor: pointer;
+      transition: all 0.3s;
+      border-bottom: 3px solid transparent;
+      font-weight: 600;
+      color: var(--dark);
+    }
+    
+    .tab:hover {
+      background-color: rgba(0, 85, 212, 0.1);
+    }
+    
+    .tab.active {
+      border-bottom: 3px solid var(--primary);
+      color: var(--primary);
+      background-color: rgba(0, 85, 212, 0.05);
+    }
+    
+    .tab-content {
+      display: none;
+      background: white;
+      border-radius: 10px;
+      padding: 30px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+    }
+    
+    .tab-content.active {
+      display: block;
+      animation: fadeIn 0.3s ease-in-out;
+    }
+    
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    
+    .section-title {
+      font-size: 20px;
+      margin-bottom: 20px;
+      color: var(--primary);
+      border-bottom: 2px solid var(--light);
+      padding-bottom: 10px;
+    }
+    
+    .input-group {
+      margin-bottom: 20px;
+    }
+    
+    .input-row {
+      display: flex;
+      flex-wrap: wrap;
+      margin: 0 -10px 15px;
+    }
+    
+    .input-col {
+      flex: 1;
+      min-width: 200px;
+      padding: 0 10px;
+      margin-bottom: 15px;
+    }
+    
+    .input-col-half {
+      flex: 0.5;
+      min-width: 150px;
+      padding: 0 10px;
+      margin-bottom: 15px;
+    }
+    
+    label {
+      display: block;
+      margin-bottom: 8px;
+      font-weight: 500;
+      color: #555;
+    }
+    
+    input, select {
+      width: 100%;
+      padding: 12px 15px;
+      border: 1px solid #ddd;
+      border-radius: 6px;
+      font-size: 16px;
+      transition: border 0.3s;
+    }
+    
+    input:focus, select:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 2px rgba(0, 85, 212, 0.2);
+    }
+    
+    .unit {
+      position: relative;
+    }
+    
+    .unit input {
+      padding-right: 50px;
+    }
+    
+    .unit span {
+      position: absolute;
+      right: 15px;
+      top: 40px;
+      color: #777;
+    }
+    
+    button {
+      background-color: var(--primary);
+      color: white;
+      border: none;
+      padding: 12px 25px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 16px;
+      font-weight: 600;
+      transition: background 0.3s;
+      margin-right: 10px;
+    }
+    
+    button:hover {
+      background-color: #242c6c;
+    }
+    
+    button.secondary {
+      background-color: var(--light);
+      color: var(--dark);
+    }
+    
+    button.secondary:hover {
+      background-color: #e5e5ea;
+    }
+    
+    .results {
+      margin-top: 30px;
+      background-color: var(--light);
+      padding: 20px;
+      border-radius: 8px;
+      display: none;
+    }
+    .fuelselections{
+      display:flex;
+
+    }
+    .fuel-input{
+      margin:20px;
+      margin-top:0;
+    }
+    
+    .results.active {
+      display: block;
+    }
+    .button-container {
+  text-align: right;
+}
+    .result-item {
+      display: flex;
+      justify-content: space-between;
+      padding: 10px 0;
+      border-bottom: 1px solid #e5e5ea;
+    }
+    
+    .result-item:last-child {
+      border-bottom: none;
+    }
+    
+    .result-label {
+      font-weight: 500;
+    }
+    
+    .result-value {
+      font-weight: 600;
+      color: var(--primary);
+    }
+    
+    .warning {
+      color: var(--danger);
+      font-weight: 600;
+    }
+    
+    .success {
+      color: var(--success);
+      font-weight: 600;
+    }
+    
+    .aircraft-layout {
+      display: flex;
+      margin: 30px 0;
+      background-color: var(--light);
+      border-radius: 8px;
+      padding: 20px;
+      position: relative;
+      height: auto;
+      flex-wrap: wrap;
+      justify-content: space-between;
+    }
+    
+    .zone {
+      flex: 1;
+      min-width: 180px;
+      margin: 10px;
+      padding: 15px;
+      border-radius: 8px;
+      display: flex;
+      flex-direction: column;
+      box-sizing: border-box;
+      background-color: var(--zone-color);
+      border: 2px solid var(--zone-border);
+    }
+    
+    .zone-fwd-cargo { order: 1; }
+    .zone-h { order: 2; }
+    .zone-aft-cargo { order: 3; }
+    
+    .zone-label {
+      font-weight: bold;
+      margin-bottom: 15px;
+      text-align: center;
+      font-size: 16px;
+    }
+    
+    .zone-value {
+      font-size: 12px;
+    }
+    
+    .chart-container {
+      height: 300px;
+      margin-top: 30px;
+      background-color: var(--light);
+      border-radius: 8px;
+      padding: 20px;
+      position: relative;
+    }
+    
+    .chart-placeholder {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100%;
+      color: #888;
+      font-style: italic;
+    }
+    
+    .fuel-input {
+      margin-top: 20px;
+      max-width: 300px;
+    }
+    
+    footer {
+      text-align: center;
+      margin-top: 50px;
+      padding: 20px;
+      color: #888;
+      font-size: 14px;
+    }
+    
+    @media (max-width: 768px) {
+      .tabs {
+        flex-direction: column;
+      }
+      
+      .tab {
+        padding: 12px;
+        border-bottom: 1px solid #eee;
+        border-left: 3px solid transparent;
+      }
+      
+      .tab.active {
+        border-bottom: 1px solid #eee;
+        border-left: 3px solid var(--primary);
+      }
+      
+      .input-col, .input-col-half {
+        flex: 100%;
+      }
+      
+      .zone {
+        min-width: 100%;
+      }
+    }
+    .scroll-container {
+      max-height: 200px;
+      overflow-y: auto;
+      border: 1px solid #007dcc;
+      border-radius: 10px;
+      padding: 10px;
+      background: #f9f9f9;
+    }
+
+    /* Estilo para scroll (Chrome, Edge, Safari) */
+    .scroll-container::-webkit-scrollbar {
+      width: 8px;
+    }
+
+    .scroll-container::-webkit-scrollbar-track {
+      background: #eee;
+      border-radius: 10px;
+    }
+
+    .scroll-container::-webkit-scrollbar-thumb {
+      background-color: #007dcc;
+      border-radius: 10px;
+      border: 2px solid #eee;
+    }
+
+    /* Scroll personalizado para Firefox */
+    .scroll-container {
+      scrollbar-color: #007dcc #eee;
+      scrollbar-width: thin;
+    }
+
+    /*Canvas */
+    /* Modal Styles */
+.modal-overlay {
+  display: none;
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background-color: rgba(28, 28, 30, 0.75); /* var(--dark) with transparency */
+  z-index: 9999;
+  justify-content: center;
+  align-items: center;
+}
+
+.modal {
+  background-color: var(--light);
+  padding: 30px;
+  border-radius: 12px;
+  max-width: 600px;
+  width: 90%;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+  animation: fadeIn 0.3s ease;
+}
+
+.modal h2 {
+  margin-bottom: 20px;
+  color: var(--dark);
+}
+
+.modal label {
+  display: block;
+  margin-bottom: 10px;
+  font-weight: 500;
+  color: #555;
+}
+
+.modal input {
+  width: 100%;
+  padding: 12px;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+  margin-bottom: 20px;
+  font-size: 16px;
+}
+
+.modal-actions {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.modal-actions button {
+  margin-left: 10px;
+}
+
+.cancel-btn {
+  background-color: var(--danger);
+}
+canvas {
+  touch-action: none; /* Prevent scroll while signing on mobile */
+}
+
+#signatureCanvas {
+  border: 1px solid #ccc;
+  border-radius: 6px;
+  margin-bottom: 20px;
+  cursor: crosshair;
+  background-color: white;
+  width: 100%;
+  height: 150px;
+}
+
+.modal-actions button {
+  margin-left: 10px;
+}
+
+#clearSignature {
+  background-color: var(--accent);
+}
+
+#confirmSend {
+  background-color: var(--primary);
+}
+
+.cancel-btn {
+  background-color: var(--danger);
+}
+
+
+  </style>
+</head>
+<!-- EmailJS -->
+<script src="https://cdn.jsdelivr.net/npm/emailjs-com@3/dist/email.min.js"></script>
+<script>
+  document.addEventListener("DOMContentLoaded", () => {
+    const PUBLIC_KEY = "UwGm2ryWEiJy289G1";
+    const SERVICE_ID = "service_katj0jh";
+    const TEMPLATE_ID = "template_fp1e2tk";
+    const YOUR_EMAIL = "marioleonsuarez10@hotmail.com";
+
+    // Inicializar EmailJS
+    emailjs.init(PUBLIC_KEY);
+
+    const confirmButton = document.getElementById("confirmSend");
+    const modal = document.getElementById("signatureModal");
+    const canvas = document.getElementById("signatureCanvas");
+
+    confirmButton.addEventListener("click", async () => {
+      try {
+        const flightNumber = document.getElementById("flightNumber").value.trim();
+        if (!flightNumber) {
+          alert("Please enter the flight number.");
+          return;
+        }
+
+        // Recolectar datos del loadsheet
+        const data = {
+          flight_number: flightNumber,
+          total_pax: document.getElementById("cg-total-pax").textContent,
+          payload: document.getElementById("cg-payload").textContent,
+          zfw: document.getElementById("cg-zfw").textContent,
+          ramp_weight: document.getElementById("cg-ramp-weight").textContent,
+          landing_weight: document.getElementById("ldg-wt").textContent,
+          cg_position: document.getElementById("cg-position").textContent,
+          trim_setting: document.getElementById("cg-trim").textContent,
+          status: document.getElementById("cg-status").textContent,
+          signature_image: canvas.toDataURL("image/png"),
+        };
+
+        console.log("Sending EmailJS data:", data);
+
+        await emailjs.send(SERVICE_ID, TEMPLATE_ID, data);
+        alert("✅ Loadsheet enviado correctamente a tu correo.");
+        modal.style.display = "none";
+      } catch (err) {
+        console.error("❌ Error al enviar:", err);
+        alert("Error: " + JSON.stringify(err));
+      }
+    });
+  });
+</script>
+<body>
+<header>
+            <div class="header-content">
+                <div class="logo">
+                    <img src="image-removebg-preview.png" alt="Airline Logo">
+
+                </div>
+                <nav>
+                    <ul>
+                        <li><a href="A320-Perf.html"> CG Performance</a></li>
+                        <li><a href="OFP-Report2.html">OFP Report</a></li>
+                        <li><a href="navlog.html">Navlog</a></li>
+                        <li><a href="index.html" id="logout-btn">Main Page</a></li>
+                    </ul>
+            </nav></div>
+        </header>
+  <br>
+  <div class="container">
+    
+    <!-- CG Calculator -->
+    <div class="tab-content active" id="cg">
+      <h2 class="section-title">A320 Loadsheet Generator</h2>
+      
+      <div class="aircraft-layout">
+        <div class="zone zone-fwd-cargo">
+          <div class="zone-label">FWD Cargo</div>
+          <div class="unit">
+            <input type="number" id="cg-cargo-fwd" placeholder="Enter weight">
+            <span>kg</span>
+          </div>
+        </div>
+        
+        <div class="zone zone-h">
+          <div class="zone-label">Passengers</div>
+          <div class="input-row">
+            <div class="input-col-half">
+              <label>Adults</label>
+              <input type="number" id="cg-pax-adults" placeholder="0" min="0" max="122">
+            </div>
+            <div class="input-col-half">
+              <label>Children</label>
+              <input type="number" id="cg-pax-children" placeholder="0" min="0" max="52">
+            </div>
+          </div>
+        </div>
+
+        <div class="zone zone-aft-cargo">
+          <div class="zone-label">AFT Cargo</div>
+          <div class="unit">
+            <input type="number" id="cg-cargo-aft" placeholder="Enter weight">
+            <span>kg</span>
+          </div>
+        </div>
+      </div>
+      <div class="fuelselections">
+        <div class="fuel-input">
+          <div class="input-group">
+            <label for="cg-fuel">Fuel On Board (FOB)</label>
+            <div class="unit">
+              <input type="number" id="cg-fuel" placeholder="Enter fuel">
+              <span>kg</span>
+            </div>
+          </div>
+        </div>
+        <div class="fuel-input">
+          <div class="input-group">
+            <label for="trip-fuel">Trip Fuel</label>
+            <div class="unit">
+              <input type="number" id="trip-fuel" placeholder="Enter fuel">
+              <span>kg</span>
+            </div>
+          </div>
+        </div>
+
+      </div>
+     
+
+      <button id="cg-calculate">Calculate</button>
+      <button class="secondary" id="cg-reset">Reset</button>
+      
+      <div class="results" id="cg-results">
+        <div class="result-item">
+          <span class="result-label">Total Passengers:</span>
+          <span class="result-value" id="cg-total-pax">0</span>
+        </div>
+        <div class="result-item">
+          <span class="result-label">Payload (Pax + Cargo):</span>
+          <span class="result-value" id="cg-payload">0 kg</span>
+        </div>
+        <div class="result-item">
+          <span class="result-label">ZFW (DOM + Payload):</span>
+          <span class="result-value" id="cg-zfw">0 kg</span>
+        </div>
+        <div class="result-item">
+          <span class="result-label">Ramp Weight (ZFW + Fuel):</span>
+          <span class="result-value" id="cg-ramp-weight">0 kg</span>
+        </div>
+        <div class="result-item">
+          <span class="result-label">Landing Weight:</span>
+          <span class="result-value" id="ldg-wt">0</span>
+        </div>
+        <div class="result-item">
+          <span class="result-label">CG Position:</span>
+          <span class="result-value" id="cg-position">0 %MAC</span>
+        </div>
+        <div class="result-item">
+          <span class="result-label">Takeoff Trim:</span>
+          <span class="result-value" id="cg-trim">0</span>
+        </div>
+        <div class="result-item">
+          <span class="result-label">CG Limits:</span>
+          <span class="result-value">22% - 36% MAC</span>
+        </div>
+        <div class="result-item">
+          <span class="result-label">Status:</span>
+          <span class="result-value" id="cg-status">-</span>
+        </div>
+       <center><button id="cg-send">Send Loadsheet</button></center>
+      </div>
+
+
+ 
+    <!-- Other tabs remain unchanged -->
+    <div class="tab-content" id="takeoff">
+      <!-- Takeoff content would be here -->
+    </div>
+    <div class="tab-content" id="landing-dispatch">
+      <!-- Landing Dispatch content would be here -->
+    </div>
+    <div class="tab-content" id="landing-inflight">
+      <!-- Landing Inflight content would be here -->
+    </div>
+  </div>
+  
+  <footer>
+    <p>| Flight simulation only |</p>
+  </footer>
+
+
+<!-- Modal with Signature Canvas -->
+<div id="signatureModal" class="modal-overlay">
+  <div class="modal">
+    <h2>Sign Loadsheet</h2>
+
+    <label for="flightNumber">Flight Callsign:</label>
+    <input type="text" id="flightNumber" placeholder="VLG1234">
+
+    <label for="signatureCanvas">Your Signature:</label>
+    <canvas id="signatureCanvas" width="350" height="150"></canvas>
+
+    <div class="modal-actions">
+      <button id="clearSignature" type="button">Clear</button>
+      <button id="confirmSend" type="button">Confirm and Send</button>
+      <button id="cancelModal" class="cancel-btn" type="button">Cancel</button>
+    </div>
+  </div>
+</div>
+
+
+  <script>
+    document.addEventListener('DOMContentLoaded', function() {
+      // Constants
+      const DOM_WEIGHT = 42600; // kg
+      const DOM_H_ARM = 17.5; // meters
+      const FWD_CARGO_ARM = 3.9; // meters
+      const PASSENGERS_ARM = 17.5; // meters
+      const AFT_CARGO_ARM = 28.6; // meters
+      const FUEL_ARM = 12.2; // meters
+      const MAC_START = 14.5; // meters
+      const MAC_LENGTH = 4.29; // meters
+      
+      // Tab functionality
+      const tabs = document.querySelectorAll('.tab');
+      const tabContents = document.querySelectorAll('.tab-content');
+      
+      tabs.forEach(tab => {
+        tab.addEventListener('click', () => {
+          // Remove active class from all tabs and contents
+          tabs.forEach(t => t.classList.remove('active'));
+          tabContents.forEach(c => c.classList.remove('active'));
+          
+          // Add active class to clicked tab and corresponding content
+          tab.classList.add('active');
+          const tabId = tab.getAttribute('data-tab');
+          document.getElementById(tabId).classList.add('active');
+        });
+      });
+      
+      // CG Calculation
+      document.getElementById('cg-calculate').addEventListener('click', function() {
+        // Get input values
+        const fuel = parseFloat(document.getElementById('cg-fuel').value) || 0;
+        const tripFuel = parseFloat(document.getElementById('trip-fuel').value) || 0;
+        
+        // Passenger counts
+        const paxAdults = parseInt(document.getElementById('cg-pax-adults').value) || 0;
+        const paxChildren = parseInt(document.getElementById('cg-pax-children').value) || 0;
+        
+        // Cargo weights
+        const cargoFwd = parseFloat(document.getElementById('cg-cargo-fwd').value) || 0;
+        const cargoAft = parseFloat(document.getElementById('cg-cargo-aft').value) || 0;
+        
+        // Calculate passenger weights (84kg per adult, 35kg per child)
+        const adultWeight = 84;
+        const childWeight = 35;
+        
+        const totalPaxWeight = (paxAdults * adultWeight) + (paxChildren * childWeight);
+        
+        // Calculate total payload (passengers + cargo)
+        const payload = totalPaxWeight + cargoFwd + cargoAft;
+        
+        // Calculate ZFW (DOM + Payload)
+        const zfw = DOM_WEIGHT + payload;
+        
+        // Calculate ramp weight (ZFW + Fuel)
+        const rampWeight = zfw + fuel;
+        
+        // Calculate landing weight (rampWeight - TripFuel)
+        const landingWeight = rampWeight - tripFuel;
+        
+        // Calculate moments
+        const domMoment = DOM_WEIGHT * DOM_H_ARM;
+        const fwdCargoMoment = cargoFwd * FWD_CARGO_ARM;
+        const zoneHMoment = totalPaxWeight * PASSENGERS_ARM;
+        const aftCargoMoment = cargoAft * AFT_CARGO_ARM;
+        const fuelMoment = fuel * FUEL_ARM;
+        
+        // Sum all moments
+        const totalMoment = domMoment + fwdCargoMoment + zoneHMoment + aftCargoMoment + fuelMoment;
+        
+        // Calculate CG H-Arm
+        const cgArm = totalMoment / rampWeight;
+        
+        // Convert to %MAC
+        const cgPercentMAC = ((cgArm / MAC_START) / MAC_LENGTH) * 100;
+        
+        // Calculate takeoff trim
+        const takeoffTrim = (-0.3 * cgPercentMAC) + 9;
+        
+        // Display results
+        document.getElementById('cg-total-pax').textContent = (paxAdults + paxChildren);
+        document.getElementById('cg-payload').textContent = payload.toFixed(0) + ' kg';
+        document.getElementById('cg-zfw').textContent = zfw.toFixed(0) + ' kg';
+        document.getElementById('cg-ramp-weight').textContent = rampWeight.toFixed(0) + ' kg';
+        document.getElementById('cg-position').textContent = cgPercentMAC.toFixed(1) + ' %MAC';
+        document.getElementById('cg-trim').textContent = takeoffTrim.toFixed(2);
+        document.getElementById('ldg-wt').textContent = landingWeight.toFixed(0) + ' kg';
+        
+        // Check CG limits
+        if (cgPercentMAC <22) {
+          document.getElementById('cg-status').textContent = 'CG Too Forward';
+          document.getElementById('cg-status').className = 'result-value warning';
+        } else if (cgPercentMAC >36) {
+          document.getElementById('cg-status').textContent = 'CG Too Aft';
+          document.getElementById('cg-status').className = 'result-value warning';
+        } else if (rampWeight >77400){
+          document.getElementById('cg-status').textContent = 'Check Ramp Weight';
+          document.getElementById('cg-status').className = 'result-value warning';
+        } else if (landingWeight >66000){
+          document.getElementById('cg-status').textContent = 'Check Landing Weight';
+          document.getElementById('cg-status').className = 'result-value warning';
+        } else if ((paxAdults + paxChildren) >174){
+          document.getElementById('cg-status').textContent = 'Check PAX Number';
+          document.getElementById('cg-status').className = 'result-value warning';
+        } else {
+          document.getElementById('cg-status').textContent = 'Within Limits';
+          document.getElementById('cg-status').className = 'result-value success';
+        }
+        
+        // Show results
+        document.getElementById('cg-results').classList.add('active');
+      });
+      
+      // Reset CG calculator
+      document.getElementById('cg-reset').addEventListener('click', function() {
+        document.getElementById('cg-fuel').value = '';
+        document.getElementById('cg-pax-adults').value = '';
+        document.getElementById('cg-pax-children').value = '';;
+        document.getElementById('cg-cargo-fwd').value = '';
+        document.getElementById('cg-cargo-aft').value = '';
+        document.getElementById('cg-results').classList.remove('active');
+      });
+    });
+
+
+
+//MODAL
+  const modal = document.getElementById('signatureModal');
+  const canvas = document.getElementById('signatureCanvas');
+  const ctx = canvas.getContext('2d');
+  let drawing = false;
+
+  // Fix canvas resolution for HiDPI screens *after modal is visible*
+  function fixCanvasResolution() {
+    const scale = window.devicePixelRatio || 1;
+    const width = canvas.offsetWidth;
+    const height = canvas.offsetHeight;
+
+    canvas.width = width * scale;
+    canvas.height = height * scale;
+    ctx.setTransform(1, 0, 0, 1, 0, 0); // Reset any existing transform
+    ctx.scale(scale, scale);
+    ctx.lineWidth = 2;
+    ctx.lineCap = 'round';
+    ctx.strokeStyle = '#000';
+  }
+
+  // Make sure canvas resizes correctly AFTER modal is shown
+  function openModal() {
+    modal.style.display = 'flex';
+    setTimeout(fixCanvasResolution, 10); // Delay ensures canvas is visible before measuring
+  }
+
+  // Mouse events
+  canvas.addEventListener('mousedown', (e) => {
+    drawing = true;
+    const rect = canvas.getBoundingClientRect();
+    ctx.beginPath();
+    ctx.moveTo(e.clientX - rect.left, e.clientY - rect.top);
+  });
+
+  canvas.addEventListener('mousemove', (e) => {
+    if (!drawing) return;
+    const rect = canvas.getBoundingClientRect();
+    ctx.lineTo(e.clientX - rect.left, e.clientY - rect.top);
+    ctx.stroke();
+  });
+
+  canvas.addEventListener('mouseup', () => drawing = false);
+  canvas.addEventListener('mouseout', () => drawing = false);
+
+  // Touch events
+  canvas.addEventListener('touchstart', (e) => {
+    e.preventDefault();
+    drawing = true;
+    const rect = canvas.getBoundingClientRect();
+    const touch = e.touches[0];
+    ctx.beginPath();
+    ctx.moveTo(touch.clientX - rect.left, touch.clientY - rect.top);
+  });
+
+  canvas.addEventListener('touchmove', (e) => {
+    e.preventDefault();
+    if (!drawing) return;
+    const rect = canvas.getBoundingClientRect();
+    const touch = e.touches[0];
+    ctx.lineTo(touch.clientX - rect.left, touch.clientY - rect.top);
+    ctx.stroke();
+  });
+
+  canvas.addEventListener('touchend', () => drawing = false);
+  canvas.addEventListener('touchcancel', () => drawing = false);
+
+  // Show modal on button click
+  window.onload = function () {
+    document.getElementById('cg-send').addEventListener('click', openModal);
+  };
+
+  // Cancel button
+  document.getElementById('cancelModal').addEventListener('click', () => {
+    modal.style.display = 'none';
+  });
+
+  // Clear signature
+  document.getElementById('clearSignature').addEventListener('click', () => {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+  });
+
+  // Confirm + check inputs
+  document.getElementById('confirmSend').addEventListener('click', () => {
+    const flightNumber = document.getElementById('flightNumber').value.trim();
+
+    if (!flightNumber) {
+      alert('Please enter the flight number.');
+      return;
+    }
+
+    // Check if canvas is empty (some pixel not transparent)
+    const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
+    const isEmpty = !Array.from(imageData).some((v, i) => i % 4 === 3 && v > 0);
+
+
+
+    // Get image as Base64 PNG
+    const signatureData = canvas.toDataURL('image/png');
+
+    // Optional: send via AJAX or attach to form
+
+    // Close modal
+    modal.style.display = 'none';
+    document.getElementById('cg-fuel').value = '';
+        document.getElementById('cg-pax-adults').value = '';
+        document.getElementById('cg-pax-children').value = '';;
+        document.getElementById('cg-cargo-fwd').value = '';
+        document.getElementById('trip-fuel').value = '';
+        document.getElementById('cg-cargo-aft').value = '';
+        document.getElementById('cg-results').classList.remove('active');
+        
+  });
+  </script>
+</div>
+</body>
+</html>

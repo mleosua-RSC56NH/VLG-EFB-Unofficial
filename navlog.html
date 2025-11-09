@@ -1,0 +1,1063 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>EFB Navlog</title>
+  <link rel="shortcut icon" href="tailogo-eve.png" type="image/x-icon">
+  <style>
+    :root {
+      --primary-color: #ffcc00;
+      --secondary-color: #242c6c;
+      --background-color: #F2F2F7;
+      --card-color: #FFFFFF;
+      --text-color: #1C1C1E;
+      --border-color: #D1D1D6;
+    }
+    
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    
+    header {
+      background-color: #dfb300;
+      color: white;
+      padding: 25px 0;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+      position:fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      width: 100%;
+      z-index: 1000;
+    }
+    
+    .header-content {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0 20px;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+        
+        .logo {
+            display: flex;
+            align-items: center;
+        }
+        
+        .logo img {
+            height: 40px;
+            margin-right: 15px;
+        }
+        
+        .logo h1 {
+            font-size: 24px;
+            font-weight: 600;
+        }
+        
+        nav ul {
+            display: flex;
+            list-style: none;
+        }
+        
+        nav ul li {
+            margin-left: 20px;
+        }
+        
+        nav ul li a {
+            color: white;
+            text-decoration: none;
+            font-weight: 500;
+            transition: opacity 0.3s;
+        }
+        
+        nav ul li a:hover {
+            opacity: 0.8;
+        }
+        
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+      background-color: var(--background-color);
+      color: var(--text-color);
+      padding: 20px;
+      margin: 0;
+      padding-top: 80px; /* Adjust this value based on your header height */
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .efb-container {
+      background-color: var(--card-color);
+      max-width: 1000px;
+      margin: 0 auto;
+      padding: 20px;
+      border-radius: 12px;
+      box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+      border: 1px solid var(--border-color);
+    }
+
+    h1 {
+      font-size: 24px;
+      font-weight: 600;
+      margin-bottom: 20px;
+      color: var(--text-color);
+    }
+
+    .navlog-header {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 15px;
+      margin-bottom: 20px;
+    }
+
+    .header-item {
+      background-color: #F7F7F8;
+      padding: 12px;
+      border-radius: 8px;
+    }
+
+    .header-item strong {
+      display: block;
+      font-size: 14px;
+      color: #8E8E93;
+      margin-bottom: 4px;
+    }
+
+    .navlog-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 20px;
+      font-size: 14px;
+    }
+
+    .navlog-table th {
+      background-color: #F7F7F8;
+      padding: 12px 8px;
+      text-align: left;
+      font-weight: 500;
+      border-bottom: 1px solid var(--border-color);
+      position: sticky;
+      top: 0;
+    }
+
+    .navlog-table td {
+      padding: 8px;
+      border-bottom: 1px solid var(--border-color);
+      vertical-align: middle;
+    }
+
+    .navlog-table tr:last-child td {
+      border-bottom: none;
+    }
+
+    .waypoint-ident {
+      font-weight: 500;
+      color: var(--primary-color);
+      min-width: 60px;
+    }
+
+    .fuel-row {
+      background-color: rgba(0, 122, 255, 0.05);
+    }
+
+    .action-button {
+      background-color: var(--primary-color);
+      color: white;
+      border: none;
+      padding: 4px 8px;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 12px;
+      margin: 2px;
+      transition: background-color 0.2s;
+    }
+    
+    .action-button:hover {
+      background-color: var(--secondary-color);
+    }
+    
+    .action-value {
+      font-size: 12px;
+      margin: 2px;
+      padding: 2px;
+    }
+
+    .modal {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background-color: rgba(0,0,0,0.5);
+      z-index: 1000;
+      justify-content: center;
+      align-items: center;
+    }
+    
+    .modal-content {
+      background-color: var(--card-color);
+      padding: 20px;
+      border-radius: 12px;
+      width: 300px;
+    }
+    
+    .modal-buttons {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 15px;
+    }
+
+    button {
+      background-color: var(--primary-color);
+      color: white;
+      border: none;
+      padding: 12px 20px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 16px;
+      font-weight: 500;
+      margin-bottom: 20px;
+      transition: background-color 0.2s;
+    }
+
+    button:hover {
+      background-color: var(--secondary-color);
+    }
+
+    .loading {
+      text-align: center;
+      padding: 20px;
+      color: #8E8E93;
+    }
+
+    .error {
+      color: #FF3B30;
+      padding: 20px;
+      text-align: center;
+    }
+
+    input[type="time"], input[type="number"] {
+      width: 100%;
+      padding: 8px;
+      border: 1px solid var(--border-color);
+      border-radius: 4px;
+      margin-top: 8px;
+    }
+    
+    .editable-eta {
+      cursor: pointer;
+      text-decoration: underline dotted;
+    }
+     
+        @media (max-width: 768px) {
+            .header-content {
+                flex-direction: column;
+                text-align: center;
+            }
+            
+            nav ul {
+                margin-top: 15px;
+                justify-content: center;
+            }
+            
+            .assignments-container {
+                grid-template-columns: 1fr;
+            }
+            
+            .calendar-grid {
+                grid-template-columns: repeat(7, 1fr);
+                font-size: 12px;
+            }
+        }
+  </style>
+</head>
+<body><header>
+            <div class="header-content">
+                <div class="logo">
+                    <img src="image-removebg-preview.png" alt="Airline Logo">
+
+                </div>
+                <nav>
+                    <ul>
+                        <li class="hidemobile"><a href="A320-Perf.html">CG Performance</a></li>
+                        <li class="hidemobile"><a href="OFP-Report2.html">OFP Report</a></li>
+                        <li class="hidemobile"><a href="navlog.html">Navlog</a></li>
+                        <li class="showmobile"><a href="index.html">Main Page</a></li>
+                    </ul>
+                </nav>
+            </div>
+        </header>
+
+  <div class="efb-container">
+    <h1>Flight Navlog</h1>
+    
+    <div id="navlogHeader" class="navlog-header" style="display: grid;">
+      <div class="header-item">
+        <strong>Flight Number</strong>
+        <span id="flightNumber">3526</span>
+      </div>
+      <div class="header-item">
+        <strong>Departure</strong>
+        <span id="departure">LEBL (20)</span>
+      </div>
+      <div class="header-item">
+        <strong>Arrival</strong>
+        <span id="arrival">LEIB (06)</span>
+      </div>
+      <div class="header-item">
+        <strong>Route</strong>
+        <span id="route">LARP2J LARPA N859 TOLSO TOLS2S</span>
+      </div>
+    </div>
+
+    <div id="loading" class="loading" style="display: none;">
+      Loading flight plan from Simbrief...
+    </div>
+
+    <div id="error" class="error" style="display: none;"></div>
+
+    <table id="navlogTable" class="navlog-table" style="display: table;">
+      <thead>
+        <tr>
+          <th>Waypoint</th>
+          <th>Dist</th>
+          <th>HDG</th>
+          <th>ALT</th>
+          <th>IAS</th>
+          <th>Wind</th>
+          <th>TAS</th>
+          <th>ETA</th>
+          <th>FOB</th>
+          <th>Actions</th>
+          <th>Remarks</th>
+        </tr>
+      </thead>
+      <tbody id="navlogBody"><tr id="waypoint-ven2dv6gg">
+          <td class="waypoint-ident">LEBL</td>
+          <td>-</td>
+          <td>DIR</td>
+          <td>14ft</td>
+          <td>-</td>
+          <td>-/-</td>
+          <td>-</td>
+          <td class="editable-eta" title="Estimated Time of Arrival">-</td>
+          <td>-</td>
+          <td>
+            
+              <button class="action-button ata-button">ATA</button>
+              <button class="action-button afob-button">AFOB</button>
+            
+          </td>
+          <td>Departure - RWY 20</td>
+        </tr><tr id="waypoint-dwc4n7tka">
+          <td class="waypoint-ident">DER20</td>
+          <td>1nm</td>
+          <td>LARP2J</td>
+          <td>2400ft</td>
+          <td>250kt</td>
+          <td>169°/06kt</td>
+          <td>262kt</td>
+          <td class="editable-eta" title="Estimated Time of Arrival">-</td>
+          <td>-</td>
+          <td>
+            
+              <button class="action-button ata-button">ATA</button>
+              <button class="action-button afob-button">AFOB</button>
+            
+          </td>
+          <td>Airway LARP2J</td>
+        </tr><tr id="waypoint-5g3i5uef9">
+          <td class="waypoint-ident">BL800</td>
+          <td>7nm</td>
+          <td>LARP2J</td>
+          <td>6300ft</td>
+          <td>250kt</td>
+          <td>299°/13kt</td>
+          <td>281kt</td>
+          <td class="editable-eta" title="Estimated Time of Arrival">-</td>
+          <td>-</td>
+          <td>
+            
+              <button class="action-button ata-button">ATA</button>
+              <button class="action-button afob-button">AFOB</button>
+            
+          </td>
+          <td>Airway LARP2J</td>
+        </tr><tr id="waypoint-1fvrwdshq">
+          <td class="waypoint-ident">NITBA</td>
+          <td>7nm</td>
+          <td>LARP2J</td>
+          <td>10900ft</td>
+          <td>300kt</td>
+          <td>288°/31kt</td>
+          <td>363kt</td>
+          <td class="editable-eta" title="Estimated Time of Arrival">-</td>
+          <td>-</td>
+          <td>
+            
+              <button class="action-button ata-button">ATA</button>
+              <button class="action-button afob-button">AFOB</button>
+            
+          </td>
+          <td>Airway LARP2J</td>
+        </tr><tr id="waypoint-5j7z7tfj4">
+          <td class="waypoint-ident">BL809</td>
+          <td>8nm</td>
+          <td>LARP2J</td>
+          <td>14000ft</td>
+          <td>300kt</td>
+          <td>292°/25kt</td>
+          <td>382kt</td>
+          <td class="editable-eta" title="Estimated Time of Arrival">-</td>
+          <td>-</td>
+          <td>
+            
+              <button class="action-button ata-button">ATA</button>
+              <button class="action-button afob-button">AFOB</button>
+            
+          </td>
+          <td>Airway LARP2J</td>
+        </tr><tr id="waypoint-y3gpzs7uu">
+          <td class="waypoint-ident">TOC</td>
+          <td>15nm</td>
+          <td>LARP2J</td>
+          <td>19000ft</td>
+          <td>300kt</td>
+          <td>290°/21kt</td>
+          <td>414kt</td>
+          <td class="editable-eta" title="Estimated Time of Arrival">-</td>
+          <td>-</td>
+          <td>
+            
+              <button class="action-button ata-button">ATA</button>
+              <button class="action-button afob-button">AFOB</button>
+            
+          </td>
+          <td>Airway LARP2J</td>
+        </tr><tr id="waypoint-ubd0vk5kh">
+          <td class="waypoint-ident">BL810</td>
+          <td>1nm</td>
+          <td>LARP2J</td>
+          <td>19000ft</td>
+          <td>267kt</td>
+          <td>290°/21kt</td>
+          <td>362kt</td>
+          <td class="editable-eta" title="Estimated Time of Arrival">-</td>
+          <td>-</td>
+          <td>
+            
+              <button class="action-button ata-button">ATA</button>
+              <button class="action-button afob-button">AFOB</button>
+            
+          </td>
+          <td>Airway LARP2J</td>
+        </tr><tr id="waypoint-bs8xtt9fo">
+          <td class="waypoint-ident">LARPA</td>
+          <td>10nm</td>
+          <td>LARP2J</td>
+          <td>19000ft</td>
+          <td>267kt</td>
+          <td>290°/21kt</td>
+          <td>362kt</td>
+          <td class="editable-eta" title="Estimated Time of Arrival">-</td>
+          <td>-</td>
+          <td>
+            
+              <button class="action-button ata-button">ATA</button>
+              <button class="action-button afob-button">AFOB</button>
+            
+          </td>
+          <td>Airway LARP2J</td>
+        </tr><tr id="waypoint-hkhuqc3kg">
+          <td class="waypoint-ident">TOLSO</td>
+          <td>8nm</td>
+          <td>N859</td>
+          <td>19000ft</td>
+          <td>268kt</td>
+          <td>290°/21kt</td>
+          <td>362kt</td>
+          <td class="editable-eta" title="Estimated Time of Arrival">-</td>
+          <td>-</td>
+          <td>
+            
+              <button class="action-button ata-button">ATA</button>
+              <button class="action-button afob-button">AFOB</button>
+            
+          </td>
+          <td>Airway N859</td>
+        </tr><tr id="waypoint-jg3ka7sgw">
+          <td class="waypoint-ident">LISAS</td>
+          <td>18nm</td>
+          <td>TOLS2S</td>
+          <td>19000ft</td>
+          <td>268kt</td>
+          <td>290°/19kt</td>
+          <td>362kt</td>
+          <td class="editable-eta" title="Estimated Time of Arrival">-</td>
+          <td>-</td>
+          <td>
+            
+              <button class="action-button ata-button">ATA</button>
+              <button class="action-button afob-button">AFOB</button>
+            
+          </td>
+          <td>Airway TOLS2S</td>
+        </tr><tr id="waypoint-jzgq5mf4a">
+          <td class="waypoint-ident">IB810</td>
+          <td>27nm</td>
+          <td>TOLS2S</td>
+          <td>19000ft</td>
+          <td>268kt</td>
+          <td>290°/19kt</td>
+          <td>362kt</td>
+          <td class="editable-eta" title="Estimated Time of Arrival">-</td>
+          <td>-</td>
+          <td>
+            
+              <button class="action-button ata-button">ATA</button>
+              <button class="action-button afob-button">AFOB</button>
+            
+          </td>
+          <td>Airway TOLS2S</td>
+        </tr><tr id="waypoint-tkfyhsil5">
+          <td class="waypoint-ident">ADX</td>
+          <td>12nm</td>
+          <td>TOLS2S</td>
+          <td>19000ft</td>
+          <td>268kt</td>
+          <td>291°/19kt</td>
+          <td>362kt</td>
+          <td class="editable-eta" title="Estimated Time of Arrival">-</td>
+          <td>-</td>
+          <td>
+            
+              <button class="action-button ata-button">ATA</button>
+              <button class="action-button afob-button">AFOB</button>
+            
+          </td>
+          <td>Airway TOLS2S</td>
+        </tr><tr id="waypoint-8bvn0stl3">
+          <td class="waypoint-ident">IB728</td>
+          <td>42nm</td>
+          <td>TOLS2S</td>
+          <td>19000ft</td>
+          <td>268kt</td>
+          <td>284°/17kt</td>
+          <td>363kt</td>
+          <td class="editable-eta" title="Estimated Time of Arrival">-</td>
+          <td>-</td>
+          <td>
+            
+              <button class="action-button ata-button">ATA</button>
+              <button class="action-button afob-button">AFOB</button>
+            
+          </td>
+          <td>Airway TOLS2S</td>
+        </tr><tr id="waypoint-axnxcxv8m">
+          <td class="waypoint-ident">IB920</td>
+          <td>16nm</td>
+          <td>TOLS2S</td>
+          <td>19000ft</td>
+          <td>268kt</td>
+          <td>284°/17kt</td>
+          <td>363kt</td>
+          <td class="editable-eta" title="Estimated Time of Arrival">-</td>
+          <td>-</td>
+          <td>
+            
+              <button class="action-button ata-button">ATA</button>
+              <button class="action-button afob-button">AFOB</button>
+            
+          </td>
+          <td>Airway TOLS2S</td>
+        </tr><tr id="waypoint-anv9k4sz6">
+          <td class="waypoint-ident">IB800</td>
+          <td>8nm</td>
+          <td>TOLS2S</td>
+          <td>19000ft</td>
+          <td>268kt</td>
+          <td>286°/18kt</td>
+          <td>362kt</td>
+          <td class="editable-eta" title="Estimated Time of Arrival">-</td>
+          <td>-</td>
+          <td>
+            
+              <button class="action-button ata-button">ATA</button>
+              <button class="action-button afob-button">AFOB</button>
+            
+          </td>
+          <td>Airway TOLS2S</td>
+        </tr><tr id="waypoint-xsx9ekloh">
+          <td class="waypoint-ident">TOD</td>
+          <td>1nm</td>
+          <td>TOLS2S</td>
+          <td>19000ft</td>
+          <td>268kt</td>
+          <td>286°/18kt</td>
+          <td>362kt</td>
+          <td class="editable-eta" title="Estimated Time of Arrival">-</td>
+          <td>-</td>
+          <td>
+            
+              <button class="action-button ata-button">ATA</button>
+              <button class="action-button afob-button">AFOB</button>
+            
+          </td>
+          <td>Airway TOLS2S</td>
+        </tr><tr id="waypoint-rrc89fylt">
+          <td class="waypoint-ident">KOXES</td>
+          <td>7nm</td>
+          <td>TOLS2S</td>
+          <td>16400ft</td>
+          <td>300kt</td>
+          <td>283°/26kt</td>
+          <td>397kt</td>
+          <td class="editable-eta" title="Estimated Time of Arrival">-</td>
+          <td>-</td>
+          <td>
+            
+              <button class="action-button ata-button">ATA</button>
+              <button class="action-button afob-button">AFOB</button>
+            
+          </td>
+          <td>Airway TOLS2S</td>
+        </tr><tr id="waypoint-2ikdt8dy0">
+          <td class="waypoint-ident">IB925</td>
+          <td>8nm</td>
+          <td>TOLS2S</td>
+          <td>13400ft</td>
+          <td>300kt</td>
+          <td>287°/32kt</td>
+          <td>379kt</td>
+          <td class="editable-eta" title="Estimated Time of Arrival">-</td>
+          <td>-</td>
+          <td>
+            
+              <button class="action-button ata-button">ATA</button>
+              <button class="action-button afob-button">AFOB</button>
+            
+          </td>
+          <td>Airway TOLS2S</td>
+        </tr><tr id="waypoint-oc7ovq7mf">
+          <td class="waypoint-ident">IB926</td>
+          <td>4nm</td>
+          <td>TOLS2S</td>
+          <td>11900ft</td>
+          <td>300kt</td>
+          <td>289°/35kt</td>
+          <td>370kt</td>
+          <td class="editable-eta" title="Estimated Time of Arrival">-</td>
+          <td>-</td>
+          <td>
+            
+              <button class="action-button ata-button">ATA</button>
+              <button class="action-button afob-button">AFOB</button>
+            
+          </td>
+          <td>Airway TOLS2S</td>
+        </tr><tr id="waypoint-zhhy086ig">
+          <td class="waypoint-ident">IB927</td>
+          <td>4nm</td>
+          <td>TOLS2S</td>
+          <td>10400ft</td>
+          <td>300kt</td>
+          <td>291°/33kt</td>
+          <td>361kt</td>
+          <td class="editable-eta" title="Estimated Time of Arrival">-</td>
+          <td>-</td>
+          <td>
+            
+              <button class="action-button ata-button">ATA</button>
+              <button class="action-button afob-button">AFOB</button>
+            
+          </td>
+          <td>Airway TOLS2S</td>
+        </tr><tr id="waypoint-tvfehjph5">
+          <td class="waypoint-ident">IB930</td>
+          <td>4nm</td>
+          <td>TOLS2S</td>
+          <td>8900ft</td>
+          <td>250kt</td>
+          <td>294°/29kt</td>
+          <td>295kt</td>
+          <td class="editable-eta" title="Estimated Time of Arrival">-</td>
+          <td>-</td>
+          <td>
+            
+              <button class="action-button ata-button">ATA</button>
+              <button class="action-button afob-button">AFOB</button>
+            
+          </td>
+          <td>Airway TOLS2S</td>
+        </tr><tr id="waypoint-jjfxda47e">
+          <td class="waypoint-ident">DEMEV</td>
+          <td>4nm</td>
+          <td>TOLS2S</td>
+          <td>7500ft</td>
+          <td>250kt</td>
+          <td>295°/26kt</td>
+          <td>288kt</td>
+          <td class="editable-eta" title="Estimated Time of Arrival">-</td>
+          <td>-</td>
+          <td>
+            
+              <button class="action-button ata-button">ATA</button>
+              <button class="action-button afob-button">AFOB</button>
+            
+          </td>
+          <td>Airway TOLS2S</td>
+        </tr><tr id="waypoint-jtenrsjul">
+          <td class="waypoint-ident">LEIB</td>
+          <td>20nm</td>
+          <td>TOLS2S</td>
+          <td>2500ft</td>
+          <td>250kt</td>
+          <td>092°/08kt</td>
+          <td>264kt</td>
+          <td class="editable-eta" title="Estimated Time of Arrival">-</td>
+          <td>-</td>
+          <td>
+            
+              <button class="action-button ata-button">ATA</button>
+              <button class="action-button afob-button">AFOB</button>
+            
+          </td>
+          <td>Airway TOLS2S</td>
+        </tr><tr id="waypoint-0dn8y7be1">
+          <td class="waypoint-ident">LEIB</td>
+          <td>-</td>
+          <td>DIR</td>
+          <td>23ft</td>
+          <td>-</td>
+          <td>-/-</td>
+          <td>-</td>
+          <td class="editable-eta" title="Estimated Time of Arrival">-</td>
+          <td>-</td>
+          <td>
+            
+              <button class="action-button ata-button">ATA</button>
+              <button class="action-button afob-button">AFOB</button>
+            
+          </td>
+          <td>Arrival - RWY 06</td>
+        </tr><tr class="fuel-row">
+          <td class="waypoint-ident"></td>
+          <td>-</td>
+          <td>DIR</td>
+          <td>-</td>
+          <td>-</td>
+          <td>-/-</td>
+          <td>-</td>
+          <td class="editable-eta" title="Estimated Time of Arrival">-</td>
+          <td>-</td>
+          <td>
+            
+          </td>
+          <td>Total Fuel: 5157 kg</td>
+        </tr></tbody>
+    </table>
+  </div>
+
+  <!-- Modals for ATA/AFOB input -->
+  <div id="ataModal" class="modal">
+    <div class="modal-content">
+      <h3>Enter Actual Time</h3>
+      <input type="time" id="ataInput">
+      <div class="modal-buttons">
+        <button id="cancelAta">Cancel</button>
+        <button id="saveAta">Save</button>
+      </div>
+    </div>
+  </div>
+  
+  <div id="afobModal" class="modal">
+    <div class="modal-content">
+      <h3>Enter Actual Fuel</h3>
+      <input type="number" id="afobInput" placeholder="kg">
+      <div class="modal-buttons">
+        <button id="cancelAfob">Cancel</button>
+        <button id="saveAfob">Save</button>
+      </div>
+    </div>
+  </div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+      const loadingDiv = document.getElementById('loading');
+      const errorDiv = document.getElementById('error');
+      const headerDiv = document.getElementById('navlogHeader');
+      const tableDiv = document.getElementById('navlogTable');
+      let currentWaypoint = null;
+      let waypointsData = [];
+      let departureTime = null;
+
+      // Modal elements
+      const ataModal = document.getElementById('ataModal');
+      const afobModal = document.getElementById('afobModal');
+      const ataInput = document.getElementById('ataInput');
+      const afobInput = document.getElementById('afobInput');
+
+      // Load navlog automatically on page load
+      loadNavlog();
+
+      // Modal event listeners
+      document.getElementById('saveAta').addEventListener('click', saveAta);
+      document.getElementById('cancelAta').addEventListener('click', () => ataModal.style.display = 'none');
+      document.getElementById('saveAfob').addEventListener('click', saveAfob);
+      document.getElementById('cancelAfob').addEventListener('click', () => afobModal.style.display = 'none');
+
+      window.addEventListener('click', (event) => {
+        if (event.target === ataModal) ataModal.style.display = 'none';
+        if (event.target === afobModal) afobModal.style.display = 'none';
+      });
+
+      async function loadNavlog() {
+        loadingDiv.style.display = 'block';
+        errorDiv.style.display = 'none';
+        headerDiv.style.display = 'none';
+        tableDiv.style.display = 'none';
+
+        try {
+          const response = await fetch(`https://www.simbrief.com/api/xml.fetcher.php?userid=623248&json=1`);
+          const data = await response.json();
+          
+          if (data.fms_error) {
+            throw new Error(data.fms_error);
+          }
+
+          displayNavlog(data);
+        } catch (error) {
+          errorDiv.textContent = `Error: ${error.message}`;
+          errorDiv.style.display = 'block';
+          console.error("Navlog Error:", error);
+        } finally {
+          loadingDiv.style.display = 'none';
+        }
+      }
+
+      function saveAta() {
+        if (currentWaypoint && ataInput.value) {
+          const waypoint = waypointsData.find(wp => wp.id === currentWaypoint);
+          if (waypoint) {
+            waypoint.ata = ataInput.value;
+            
+            // Update the displayed ATA
+            const ataValue = document.createElement('div');
+            ataValue.className = 'action-value';
+            ataValue.textContent = ataInput.value;
+            
+            const actionCell = document.querySelector(`#${currentWaypoint} td:nth-child(10)`);
+            actionCell.querySelector('.ata-button').style.display = 'none';
+            actionCell.insertBefore(ataValue, actionCell.querySelector('.afob-button'));
+            
+            // If this is the first ATA entry, set it as departure time
+            if (!departureTime && waypoint.isDeparture) {
+              departureTime = ataInput.value;
+            }
+            
+            // Recalculate all ETAs
+            recalculateETAs();
+            
+            ataModal.style.display = 'none';
+            ataInput.value = '';
+          }
+        }
+      }
+
+      function saveAfob() {
+        if (currentWaypoint && afobInput.value) {
+          const afobValue = document.createElement('div');
+          afobValue.className = 'action-value';
+          afobValue.textContent = `${afobInput.value} kg`;
+          
+          const actionCell = document.querySelector(`#${currentWaypoint} td:nth-child(10)`);
+          actionCell.querySelector('.afob-button').style.display = 'none';
+          actionCell.appendChild(afobValue);
+          
+          afobModal.style.display = 'none';
+          afobInput.value = '';
+        }
+      }
+
+      function recalculateETAs() {
+        if (!departureTime) return;
+        
+        const startTime = new Date(`2000-01-01T${departureTime}:00`);
+        let accumulatedMinutes = 0;
+        
+        waypointsData.forEach(waypoint => {
+          if (waypoint.ata) {
+            // For waypoints with ATA, calculate the actual time taken
+            const ataTime = new Date(`2000-01-01T${waypoint.ata}:00`);
+            accumulatedMinutes = (ataTime - startTime) / 60000;
+          } else {
+            // For waypoints without ATA, use planned ETE
+            if (waypoint.ete) {
+              const eteMinutes = parseFloat(waypoint.ete) * 60;
+              accumulatedMinutes += eteMinutes;
+            }
+            
+            // Calculate and display ETA
+            const etaTime = new Date(startTime.getTime() + accumulatedMinutes * 60000);
+            const etaHours = etaTime.getHours().toString().padStart(2, '0');
+            const etaMinutes = etaTime.getMinutes().toString().padStart(2, '0');
+            const etaString = `${etaHours}:${etaMinutes}`;
+            
+            const etaCell = document.querySelector(`#${waypoint.id} td:nth-child(8)`);
+            if (etaCell) {
+              etaCell.textContent = etaString;
+              etaCell.classList.add('editable-eta');
+              etaCell.title = "Estimated Time of Arrival";
+            }
+          }
+        });
+      }
+
+      function displayNavlog(data) {
+        // Reset waypoints data
+        waypointsData = [];
+        departureTime = null;
+        
+        // Display header info
+        document.getElementById('flightNumber').textContent = data.general.flight_number || '-';
+        document.getElementById('departure').textContent = `${data.origin.icao_code} (${data.origin.plan_rwy})`;
+        document.getElementById('arrival').textContent = `${data.destination.icao_code} (${data.destination.plan_rwy})`;
+        document.getElementById('route').textContent = data.general.route || 'Direct';
+        headerDiv.style.display = 'grid';
+
+        // Generate navlog table
+        const navlogBody = document.getElementById('navlogBody');
+        navlogBody.innerHTML = '';
+
+        // Add departure row
+        const departureId = `waypoint-${Math.random().toString(36).substr(2, 9)}`;
+        addNavlogRow(navlogBody, {
+          id: departureId,
+          ident: data.origin.icao_code,
+          isDeparture: true,
+          altitude: `${data.origin.elevation || '0'}ft`,
+          remarks: `Departure - RWY ${data.origin.plan_rwy}`
+        });
+        waypointsData.push({
+          id: departureId,
+          isDeparture: true,
+          ete: '0'
+        });
+
+        // Add waypoints
+        if (data.navlog.fix) {
+          const fixes = Array.isArray(data.navlog.fix) ? data.navlog.fix : [data.navlog.fix];
+          
+          fixes.forEach((fix, index) => {
+            const isTOC = index === 0;
+            const isTOD = index === fixes.length - 1;
+            const rowId = `waypoint-${Math.random().toString(36).substr(2, 9)}`;
+
+            addNavlogRow(navlogBody, {
+              id: rowId,
+              ident: fix.ident || '-',
+              distance: fix.distance ? `${fix.distance}nm` : '-',
+              heading: fix.via_airway || 'DIR',
+              altitude: fix.altitude_feet ? `${fix.altitude_feet}ft` : '-',
+              ias: fix.ind_airspeed ? `${fix.ind_airspeed}kt` : '-',
+              wind: fix.wind_dir ? `${fix.wind_dir}°/${fix.wind_spd}kt` : '-/-',
+              tas: fix.true_airspeed ? `${fix.true_airspeed}kt` : '-',
+              ete: fix.leg_time || '-',
+              fuel: fix.fuel_plan_onboard ? `${fix.fuel_plan_onboard}kg` : '-',
+              isFuelReport: fix.is_fuel_report === '1',
+              isTOC: isTOC,
+              isTOD: isTOD,
+              remarks: fix.via_airway ? `Airway ${fix.via_airway}` : (isTOC ? 'Top of Climb' : isTOD ? 'Top of Descent' : '')
+            });
+
+            waypointsData.push({
+              id: rowId,
+              ete: fix.leg_time,
+              distance: fix.distance,
+              altitude: fix.altitude_feet,
+              ias: fix.ind_airspeed,
+              tas: fix.true_airspeed,
+              fuel: fix.fuel_plan_onboard
+            });
+          });
+        }
+
+        // Add arrival row
+        const arrivalId = `waypoint-${Math.random().toString(36).substr(2, 9)}`;
+        addNavlogRow(navlogBody, {
+          id: arrivalId,
+          ident: data.destination.icao_code,
+          isArrival: true,
+          altitude: `${data.destination.elevation || '0'}ft`,
+          remarks: `Arrival - RWY ${data.destination.plan_rwy}`
+        });
+        waypointsData.push({
+          id: arrivalId,
+          isArrival: true,
+          ete: '0'
+        });
+
+        // Add fuel summary
+        addNavlogRow(navlogBody, {
+          isFuelSummary: true,
+          fuel: data.fuel.plan_ramp ? `${data.fuel.plan_ramp}kg` : '-',
+          remarks: `Total Fuel: ${data.fuel.plan_ramp} kg`
+        });
+
+        // Calculate initial ETAs
+        recalculateETAs();
+
+        tableDiv.style.display = 'table';
+      }
+
+      function addNavlogRow(tbody, data) {
+        const row = document.createElement('tr');
+        if (data.isFuelReport || data.isFuelSummary) {
+          row.classList.add('fuel-row');
+        }
+
+        if (data.id) {
+          row.id = data.id;
+        }
+        
+        row.innerHTML = `
+          <td class="waypoint-ident">${data.ident || ''}</td>
+          <td>${data.distance || '-'}</td>
+          <td>${data.heading || 'DIR'}</td>
+          <td>${data.altitude || '-'}</td>
+          <td>${data.ias || '-'}</td>
+          <td>${data.wind || '-/-'}</td>
+          <td>${data.tas || '-'}</td>
+          <td class="editable-eta" title="Estimated Time of Arrival">${data.ete || '-'}</td>
+          <td>${data.fuel_plan_onboard || '-'}</td>
+          <td>
+            ${data.isFuelSummary ? '' : `
+              <button class="action-button ata-button">ATA</button>
+              <button class="action-button afob-button">AFOB</button>
+            `}
+          </td>
+          <td>${data.remarks || ''}</td>
+        `;
+
+        tbody.appendChild(row);
+
+        // Add event listeners if not fuel summary
+        if (!data.isFuelSummary) {
+          row.querySelector('.ata-button')?.addEventListener('click', () => {
+            currentWaypoint = data.id;
+            ataModal.style.display = 'flex';
+          });
+          
+          row.querySelector('.afob-button')?.addEventListener('click', () => {
+            currentWaypoint = data.id;
+            afobModal.style.display = 'flex';
+          });
+        }
+      }
+    });
+</script>
+</body>
+</html>

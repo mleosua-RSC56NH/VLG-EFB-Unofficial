@@ -1,0 +1,1473 @@
+<!DOCTYPE html>
+<html>
+    <head>
+
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>OFP Report</title>
+  <link rel="shortcut icon" href="tailogo-eve.png" type="image/x-icon">
+  <style>
+    *{
+      -webkit-user-select: none; /* Safari */
+  -ms-user-select: none; /* IE 10 and IE 11 */
+  user-select: none; /* Standard syntax */
+  padding:0;
+  margin:0;
+    }
+    :root {
+      --primary-color: #ffcc00;
+      --secondary-color:#242c6c;
+      --primary: #1c9c8c;
+      --secondary:#242c6c;
+      --background-color: #F2F2F7;
+      --card-color: #FFFFFF;
+      --text-color: #1C1C1E;
+      --border-color: #D1D1D6;
+      --success-color: #34C759;
+      --error-color: #FF3B30;
+      --modal-background: rgba(0, 0, 0, 0.4);
+    }
+    header {
+      background-color: #dfb300;
+      color: white;
+      padding: 25px 0;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+
+      top: 0;
+      left: 0;
+      right: 0;
+      width: 100%;
+      z-index: 1000;
+    }
+    
+    
+    .header-content {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0 20px;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+        
+        .logo {
+            display: flex;
+            align-items: center;
+        }
+        
+        .logo img {
+            height: 40px;
+            margin-right: 15px;
+        }
+        
+        .logo h1 {
+            font-size: 24px;
+            font-weight: 600;
+        }
+        
+        nav ul {
+            display: flex;
+            list-style: none;
+        }
+        
+        nav ul li {
+            margin-left: 20px;
+        }
+        
+        nav ul li a {
+            color: white;
+            text-decoration: none;
+            font-weight: 500;
+            transition: opacity 0.3s;
+        }
+        
+        nav ul li a:hover {
+            opacity: 0.8;
+        }
+        body {
+      font-family: 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+      background-color: #f5f5f7;
+      color: var(--dark);
+      line-height: 1.6;
+    }
+    
+    
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 20px;
+    }
+    .efb-container {
+      background-color: var(--card-color);
+      max-width: 800px;
+      margin: 0 auto;
+      padding: 20px;
+      border-radius: 10px;
+      box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+      position: relative;
+      border: 1px solid var(--border-color);
+    }
+
+    .time-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 15px;
+      margin-bottom: 20px;
+    }
+
+    .form-group {
+      margin-bottom: 20px;
+    }
+
+    label {
+      display: block;
+      margin-bottom: 8px;
+      font-weight: 500;
+      font-size: 15px;
+      color: var(--text-color);
+    }
+
+    input {
+      width: calc(100% - 24px); /* Adjusted for equal padding */
+      padding: 12px;
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      font-size: 16px;
+      background-color: var(--card-color);
+      -webkit-appearance: none;
+    }
+
+    input[readonly] {
+      background-color: #F7F7F8;
+      cursor: pointer;
+    }
+
+    button {
+      background-color: var(--primary-color);
+      color: white;
+      border: none;
+      padding: 12px 20px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 16px;
+      font-weight: 500;
+      transition: background-color 0.2s;
+      -webkit-appearance: none;
+      width: 100%;
+    }
+
+    .section-title {
+      font-size: 17px;
+      font-weight: 600;
+      color: var(--primary-color);
+      margin: 25px 0 15px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+
+    /* ATIS Modal Styles */
+    .atis-modal {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background-color: var(--modal-background);
+      z-index: 1000;
+      justify-content: center;
+      align-items: center;
+      backdrop-filter: blur(5px);
+    }
+
+    .atis-modal-content {
+      background-color: var(--card-color);
+      padding: 20px;
+      border-radius: 10px;
+      width: 90%;
+      max-width: 600px;
+      max-height: 85vh;
+      overflow-y: auto;
+      position: relative;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+      border: 1px solid var(--border-color);
+    }
+
+    .atis-form-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 15px;
+    }
+
+    .atis-form-group {
+      margin-bottom: 15px;
+    }
+
+    .atis-close {
+      position: absolute;
+      top: 15px;
+      right: 15px;
+      font-size: 22px;
+      cursor: pointer;
+      color: #8E8E93;
+      width: 30px;
+      height: 30px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 50%;
+    }
+
+    .atis-close:hover {
+      background-color: #F2F2F7;
+    }
+
+    .atis-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+      margin-top: 20px;
+    }
+
+    .option-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .option-item {
+      padding: 8px 12px;
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      text-align: center;
+      cursor: pointer;
+      font-size: 15px;
+      min-width: 36px;
+      transition: all 0.2s;
+      background-color: var(--card-color);
+    }
+
+    .option-item:hover {
+      background-color: #F7F7F8;
+    }
+
+    .option-item.selected {
+      background-color: var(--primary-color);
+      color: white;
+      border-color: var(--primary-color);
+    }
+    footer {
+      text-align: center;
+      margin-top: 50px;
+      padding: 20px;
+      color: #888;
+      font-size: 14px;
+    }
+    .atis-letter-options {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 8px;
+    }
+
+    .letter-option {
+      width: 36px;
+      height: 36px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 16px;
+      font-weight: 500;
+      transition: all 0.2s;
+      background-color: var(--card-color);
+    }
+
+    .letter-option:hover {
+      background-color: #F7F7F8;
+    }
+
+    .letter-option.selected {
+      background-color: var(--primary-color);
+      color: white;
+      border-color: var(--primary-color);
+    }
+
+    .atis-time-input {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .atis-time-input input {
+      width: 60px;
+      padding: 10px;
+    }
+
+    .atis-divider {
+      border-top: 1px solid var(--border-color);
+      margin: 15px 0;
+    }
+
+    .option-row {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 8px;
+      flex-wrap: wrap;
+    }
+
+    .option-group {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      align-items: center;
+      background-color: #F7F7F8;
+      padding: 8px;
+      border-radius: 10px;
+    }
+
+    .option-group-title {
+      font-weight: 500;
+      margin-right: 8px;
+      min-width: 60px;
+      font-size: 15px;
+    }
+
+    .vrb-wind-container {
+      display: none;
+      margin-top: 10px;
+      padding: 10px;
+      background-color: #F7F7F8;
+      border-radius: 10px;
+    }
+
+    .vrb-wind-container.active {
+      display: block;
+    }
+
+    .wind-direction-container {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      flex-wrap: wrap;
+      background-color: #F7F7F8;
+      padding: 10px;
+      border-radius: 10px;
+    }
+
+    /* iPad-like styling */
+    h1 {
+      font-size: 24px;
+      font-weight: 600;
+      margin-bottom: 20px;
+      color: var(--text-color);
+    }
+
+    #atisModalTitle {
+      font-size: 20px;
+      font-weight: 600;
+      margin-bottom: 15px;
+      color: var(--text-color);
+    }
+
+    textarea {
+      width: 100%;
+      padding: 12px;
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      font-size: 15px;
+      font-family: inherit;
+      resize: vertical;
+      min-height: 80px;
+      background-color: var(--card-color);
+    }
+
+    select {
+      padding: 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border-color);
+      font-size: 15px;
+      background-color: var(--card-color);
+      -webkit-appearance: none;
+      padding-right: 30px;
+      background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23666'%3e%3cpath d='M7 10l5 5 5-5z'/%3e%3c/svg%3e");
+      background-repeat: no-repeat;
+      background-position: right 10px center;
+      background-size: 16px;
+    }
+  </style>
+  <script type="text/javascript" src="simbrief.apiv1.js"></script>
+</head>
+<body>
+  <header>
+            <div class="header-content">
+                <div class="logo">
+                    <img src="image-removebg-preview.png" alt="Airline Logo">
+
+                </div>
+                <nav>
+                    <ul>
+                        <li><a href="A320-Perf.html">CG Performance</a></li>
+                        <li><a href="OFP-Report2.html">OFP Report</a></li>
+                        <li><a href="navlog.html">Navlog</a></li>
+                        <li><a href="index.html">Logout</a></li>
+                    </ul>
+            </nav></div>
+        </header><br>
+  <div class="efb-container">
+    <h1>Flight Log</h1>
+    <form id="flightForm">
+      <!-- Flight Info -->
+      <div class="form-group">
+        <label for="flightNumber">Flight Callsign:</label>
+        <input type="text" id="flightNumber">
+      </div>
+
+      <!-- Block Times -->
+      <h2 class="section-title">Block Times</h2>
+      <div class="time-grid">
+      <div class="form-group">
+          <label for="offChocks">OFF CHOCKS:</label>
+          <input type="datetime-local" id="offChocks" required="">
+        </div>
+        <div class="form-group">
+          <label for="onChocks">ON CHOCKS:</label>
+          <input type="datetime-local" id="onChocks" required="">
+        </div>
+        <div class="form-group">
+          <label for="blockTime">BLOCK TIME:</label>
+          <input type="text" id="blockTime" readonly="">
+        </div>
+      </div>
+
+      <!-- Flight Times -->
+      <h2 class="section-title">Flight Times</h2>
+      <div class="time-grid">
+        <div class="form-group">
+          <label for="takeoff">TAKEOFF:</label>
+          <input type="datetime-local" id="takeoff" required="">
+        </div>
+        <div class="form-group">
+          <label for="landing">LANDING:</label>
+          <input type="datetime-local" id="landing" required="">
+        </div>
+        <div class="form-group">
+          <label for="flightTime">FLIGHT TIME:</label>
+          <input type="text" id="flightTime" readonly="">
+        </div>
+      </div>
+
+      <!-- Fuel Data -->
+      <h2 class="section-title">Fuel Data</h2>
+      <div class="time-grid">
+        <div class="form-group">
+          <label for="fob">FOB (kg):</label>
+          <input type="number" id="fob" required="">
+        </div>
+        <div class="form-group">
+          <label for="afob">AFOB (kg):</label>
+          <input type="number" id="afob" required="">
+        </div>
+        <div class="form-group">
+          <label for="burn">FUEL BURN (kg):</label>
+          <input type="number" id="burn" readonly="">
+        </div>
+      </div>
+
+      <!-- Other Info -->
+      <div class="form-group">
+        <label for="clearance">CLEARANCE:</label>
+        <input type="text" id="clearance" required="">
+      </div>
+      <div class="form-group">
+        <label for="depAtis">DEP ATIS:</label>
+        <input type="text" id="depAtis" required="" readonly="" class="atis-field">
+      </div>
+      <div class="form-group">
+        <label for="arrAtis">ARR ATIS:</label>
+        <input type="text" id="arrAtis" required="" readonly="" class="atis-field">
+      </div>
+
+      <button type="submit" style="width: 100%; padding: 14px;">Save Flight</button>
+    </form>
+  </div>
+
+  <!-- ATIS Modal -->
+  <div id="atisModal" class="atis-modal">
+    <div class="atis-modal-content">
+      <span class="atis-close">×</span>
+      <h2 id="atisModalTitle">ATIS</h2>
+      
+      <div class="atis-form-grid">
+        <!-- ATIS Letter -->
+        <div class="atis-form-group">
+          <label>ATIS Letter:</label>
+          <div class="atis-letter-options" id="letterOptions"><div class="letter-option" data-value="A">A</div><div class="letter-option" data-value="B">B</div><div class="letter-option" data-value="C">C</div><div class="letter-option" data-value="D">D</div><div class="letter-option" data-value="E">E</div><div class="letter-option" data-value="F">F</div><div class="letter-option" data-value="G">G</div><div class="letter-option" data-value="H">H</div><div class="letter-option" data-value="I">I</div><div class="letter-option" data-value="J">J</div><div class="letter-option" data-value="K">K</div><div class="letter-option" data-value="L">L</div><div class="letter-option" data-value="M">M</div><div class="letter-option" data-value="N">N</div><div class="letter-option" data-value="O">O</div><div class="letter-option" data-value="P">P</div><div class="letter-option" data-value="Q">Q</div><div class="letter-option" data-value="R">R</div><div class="letter-option" data-value="S">S</div><div class="letter-option" data-value="T">T</div><div class="letter-option" data-value="U">U</div><div class="letter-option" data-value="V">V</div><div class="letter-option" data-value="W">W</div><div class="letter-option" data-value="X">X</div><div class="letter-option" data-value="Y">Y</div><div class="letter-option" data-value="Z">Z</div></div>
+        </div>
+        
+        <!-- Time -->
+        <div class="atis-form-group">
+          <label>Time (Zulu):</label>
+          <div class="option-row">
+            <div class="option-group" data-group="hour-tens">
+              <span class="option-group-title">Hour:</span>
+              <div class="option-item" data-value="0">0</div>
+              <div class="option-item" data-value="1">1</div>
+              <div class="option-item" data-value="2">2</div>
+            </div>
+            <div class="option-group" data-group="hour-ones">
+              <div class="option-item" data-value="0">0</div>
+              <div class="option-item" data-value="1">1</div>
+              <div class="option-item" data-value="2">2</div>
+              <div class="option-item" data-value="3">3</div>
+              <div class="option-item" data-value="4">4</div>
+              <div class="option-item" data-value="5">5</div>
+              <div class="option-item" data-value="6">6</div>
+              <div class="option-item" data-value="7">7</div>
+              <div class="option-item" data-value="8">8</div>
+              <div class="option-item" data-value="9">9</div>
+            </div>
+            <span>:</span>
+            <div class="option-group" data-group="minute-tens">
+              <div class="option-item" data-value="0">0</div>
+              <div class="option-item" data-value="1">1</div>
+              <div class="option-item" data-value="2">2</div>
+              <div class="option-item" data-value="3">3</div>
+              <div class="option-item" data-value="4">4</div>
+              <div class="option-item" data-value="5">5</div>
+            </div>
+            <div class="option-group" data-group="minute-ones">
+              <div class="option-item" data-value="0">0</div>
+              <div class="option-item" data-value="1">1</div>
+              <div class="option-item" data-value="2">2</div>
+              <div class="option-item" data-value="3">3</div>
+              <div class="option-item" data-value="4">4</div>
+              <div class="option-item" data-value="5">5</div>
+              <div class="option-item" data-value="6">6</div>
+              <div class="option-item" data-value="7">7</div>
+              <div class="option-item" data-value="8">8</div>
+              <div class="option-item" data-value="9">9</div>
+            </div>
+            <span>Z</span>
+          </div>
+        </div>
+        
+        <!-- Runway -->
+        <div class="atis-form-group">
+          <label>Active Runways:</label>
+          <div class="option-row">
+            <div class="option-group" data-group="rwy-first">
+              <div class="option-item" data-value="0">0</div>
+              <div class="option-item" data-value="1">1</div>
+              <div class="option-item" data-value="2">2</div>
+              <div class="option-item" data-value="3">3</div>
+            </div>
+            <div class="option-group" data-group="rwy-second">
+              <div class="option-item" data-value="0">0</div>
+              <div class="option-item" data-value="1">1</div>
+              <div class="option-item" data-value="2">2</div>
+              <div class="option-item" data-value="3">3</div>
+              <div class="option-item" data-value="4">4</div>
+              <div class="option-item" data-value="5">5</div>
+              <div class="option-item" data-value="6">6</div>
+              <div class="option-item" data-value="7">7</div>
+              <div class="option-item" data-value="8">8</div>
+              <div class="option-item" data-value="9">9</div>
+            </div>
+            <div class="option-group" data-group="rwy-suffix">
+              <div class="option-item" data-value="L">L</div>
+              <div class="option-item" data-value="C">C</div>
+              <div class="option-item" data-value="R">R</div>
+            </div>
+          </div>
+        </div>
+        
+        <div class="atis-divider"></div>
+        
+        <!-- Wind -->
+        <div class="atis-form-group">
+          <label>Wind:</label>
+          <div class="option-row">
+            <div class="option-group" data-group="wind-type">
+              <div class="option-item" data-value="CALM">CALM</div>
+              <div class="option-item" data-value="VRB">VRB</div>
+            </div>
+          </div>
+          <div class="vrb-wind-container" id="vrbWindContainer">
+            <div class="option-row">
+              <div class="option-group">
+                <span>From:</span>
+                <input type="number" id="vrbFrom" min="0" max="360" placeholder="Deg" style="width: 60px;">
+                <span>To:</span>
+                <input type="number" id="vrbTo" min="0" max="360" placeholder="Deg" style="width: 60px;">
+              </div>
+            </div>
+          </div>
+          <div class="wind-direction-container" style="margin-top: 10px;">
+            <div class="option-group" data-group="wind-hundreds">
+              <div class="option-item" data-value="000">000</div>
+              <div class="option-item" data-value="100">100</div>
+              <div class="option-item" data-value="200">200</div>
+              <div class="option-item" data-value="300">300</div>
+            </div>
+            <div class="option-group" data-group="wind-tens">
+              <div class="option-item" data-value="00">00</div>
+              <div class="option-item" data-value="10">10</div>
+              <div class="option-item" data-value="20">20</div>
+              <div class="option-item" data-value="30">30</div>
+              <div class="option-item" data-value="40">40</div>
+              <div class="option-item" data-value="50">50</div>
+              <div class="option-item" data-value="60">60</div>
+              <div class="option-item" data-value="70">70</div>
+              <div class="option-item" data-value="80">80</div>
+              <div class="option-item" data-value="90">90</div>
+            </div>
+            <div class="option-group" data-group="wind-ones">
+              <div class="option-item" data-value="0">0</div>
+              <div class="option-item" data-value="1">1</div>
+              <div class="option-item" data-value="2">2</div>
+              <div class="option-item" data-value="3">3</div>
+              <div class="option-item" data-value="4">4</div>
+              <div class="option-item" data-value="5">5</div>
+              <div class="option-item" data-value="6">6</div>
+              <div class="option-item" data-value="7">7</div>
+              <div class="option-item" data-value="8">8</div>
+              <div class="option-item" data-value="9">9</div>
+            </div>
+            <span>/</span>
+            <div class="option-group" data-group="wind-speed-tens">
+              <div class="option-item" data-value="0">0</div>
+              <div class="option-item" data-value="10">10</div>
+              <div class="option-item" data-value="20">20</div>
+              <div class="option-item" data-value="30">30</div>
+            </div>
+            <div class="option-group" data-group="wind-speed-ones">
+              <div class="option-item" data-value="0">0</div>
+              <div class="option-item" data-value="1">1</div>
+              <div class="option-item" data-value="2">2</div>
+              <div class="option-item" data-value="3">3</div>
+              <div class="option-item" data-value="4">4</div>
+              <div class="option-item" data-value="5">5</div>
+              <div class="option-item" data-value="6">6</div>
+              <div class="option-item" data-value="7">7</div>
+              <div class="option-item" data-value="8">8</div>
+              <div class="option-item" data-value="9">9</div>
+            </div>
+            <select id="windUnit" style="width: 70px;">
+              <option value="KT">KT</option>
+              <option value="MPS">MPS</option>
+            </select>
+          </div>
+        </div>
+        
+        <!-- Visibility -->
+        <div class="atis-form-group">
+          <label>Visibility:</label>
+          <div class="option-row" data-group="visibility">
+            <div class="option-item" data-value="9999">9999</div>
+            <div class="option-item" data-value="8000">8000</div>
+            <div class="option-item" data-value="5000">5000</div>
+            <div class="option-item" data-value="3000">3000</div>
+            <div class="option-item" data-value="2000">2000</div>
+            <div class="option-item" data-value="1500">1500</div>
+            <div class="option-item" data-value="1000">1000</div>
+            <div class="option-item" data-value="0800">0800</div>
+            <div class="option-item" data-value="0500">0500</div>
+            <div class="option-item" data-value="0300">0300</div>
+            <div class="option-item" data-value="0200">0200</div>
+            <div class="option-item" data-value="0100">0100</div>
+          </div>
+        </div>
+        
+        <!-- Weather -->
+        <div class="atis-form-group">
+          <label>Weather:</label>
+          <div class="option-row" data-group="weather">
+            <div class="option-item" data-value="CAVOK">CAVOK</div>
+            <div class="option-item" data-value="NSW">NSW</div>
+            <div class="option-item" data-value="RA">RA</div>
+            <div class="option-item" data-value="SN">SN</div>
+            <div class="option-item" data-value="FG">FG</div>
+            <div class="option-item" data-value="BR">BR</div>
+            <div class="option-item" data-value="HZ">HZ</div>
+            <div class="option-item" data-value="TS">TS</div>
+          </div>
+        </div>
+        
+        <!-- Clouds -->
+        <div class="atis-form-group">
+          <label>Clouds:</label>
+          <div class="option-row" data-group="clouds">
+            <div class="option-item" data-value="FEW">FEW</div>
+            <div class="option-item" data-value="SCT">SCT</div>
+            <div class="option-item" data-value="BKN">BKN</div>
+            <div class="option-item" data-value="OVC">OVC</div>
+            <div class="option-item" data-value="NCD">NCD</div>
+            <div class="option-item" data-value="NSC">NSC</div>
+          </div>
+          <div class="option-row" style="margin-top: 10px;">
+            <input type="number" id="cloudBase" min="0" placeholder="Base" style="width: 80px;">
+            <span>FT</span>
+          </div>
+        </div>
+        
+        <!-- Temp/Dewpoint -->
+        <div class="atis-form-group">
+          <label>Temperature:</label>
+          <div class="option-row">
+            <div class="option-group" data-group="temp-tens">
+              <div class="option-item" data-value="10">10</div>
+              <div class="option-item" data-value="20">20</div>
+              <div class="option-item" data-value="30">30</div>
+            </div>
+            <div class="option-group" data-group="temp-ones">
+              <div class="option-item" data-value="1">1</div>
+              <div class="option-item" data-value="2">2</div>
+              <div class="option-item" data-value="3">3</div>
+              <div class="option-item" data-value="4">4</div>
+              <div class="option-item" data-value="5">5</div>
+              <div class="option-item" data-value="6">6</div>
+              <div class="option-item" data-value="7">7</div>
+              <div class="option-item" data-value="8">8</div>
+              <div class="option-item" data-value="9">9</div>
+            </div>
+          </div>
+        </div>
+        
+        <div class="atis-form-group">
+          <label>Dewpoint:</label>
+          <div class="option-row">
+            <div class="option-group" data-group="dew-tens">
+              <div class="option-item" data-value="10">10</div>
+              <div class="option-item" data-value="20">20</div>
+              <div class="option-item" data-value="30">30</div>
+            </div>
+            <div class="option-group" data-group="dew-ones">
+              <div class="option-item" data-value="1">1</div>
+              <div class="option-item" data-value="2">2</div>
+              <div class="option-item" data-value="3">3</div>
+              <div class="option-item" data-value="4">4</div>
+              <div class="option-item" data-value="5">5</div>
+              <div class="option-item" data-value="6">6</div>
+              <div class="option-item" data-value="7">7</div>
+              <div class="option-item" data-value="8">8</div>
+              <div class="option-item" data-value="9">9</div>
+            </div>
+          </div>
+        </div>
+        
+        <!-- QNH -->
+        <div class="atis-form-group">
+          <label>QNH:</label>
+          <div class="option-row">
+            <div class="option-group" data-group="qnh-hundreds">
+              <div class="option-item" data-value="900">900</div>
+              <div class="option-item" data-value="1000">1000</div>
+            </div>
+              <div class="option-group" data-group="qnh-tens">
+              <div class="option-item" data-value="00">00</div>
+              <div class="option-item" data-value="10">10</div>
+              <div class="option-item" data-value="20">20</div>
+              <div class="option-item" data-value="30">30</div>
+              <div class="option-item" data-value="40">40</div>
+              <div class="option-item" data-value="50">50</div>
+              <div class="option-item" data-value="60">60</div>
+              <div class="option-item" data-value="70">70</div>
+              <div class="option-item" data-value="80">80</div>
+              <div class="option-item" data-value="90">90</div>
+            </div>
+            <div class="option-group" data-group="qnh-ones">
+              <div class="option-item" data-value="1">1</div>
+              <div class="option-item" data-value="2">2</div>
+              <div class="option-item" data-value="3">3</div>
+              <div class="option-item" data-value="4">4</div>
+              <div class="option-item" data-value="5">5</div>
+              <div class="option-item" data-value="6">6</div>
+              <div class="option-item" data-value="7">7</div>
+              <div class="option-item" data-value="8">8</div>
+              <div class="option-item" data-value="9">9</div>
+            </div>
+          </div>
+        </div>
+        
+        <div class="atis-divider"></div>
+        
+        <!-- Remarks -->
+        <div class="atis-form-group">
+          <label>Remarks:</label>
+          <div class="option-row" data-group="remarks">
+            <div class="option-item" data-value="APCH RWY">APCH RWY</div>
+            <div class="option-item" data-value="DEP RWY">DEP RWY</div>
+            <div class="option-item" data-value="WET RWY">WET RWY</div>
+            <div class="option-item" data-value="SFC VIS">SFC VIS</div>
+            <div class="option-item" data-value="RWY VIS">RWY VIS</div>
+            <div class="option-item" data-value="BRC">BRC</div>
+          </div>
+          <textarea id="atisRemarks" rows="2" style="width: 100%; padding: 12px; margin-top: 10px;"></textarea>
+        </div>
+      </div>
+      
+      <div class="atis-actions">
+        <button type="button" id="atisCancel" style="background-color: #E5E5EA; color: #000;">Cancel</button>
+        <button type="button" id="atisSave">Save ATIS</button>
+      </div>
+    </div>
+  </div>
+  <footer>
+    <p>| Flight simulation only |</p>
+  </footer>
+  <script>
+    // Initialize when DOM is loaded
+    document.addEventListener('DOMContentLoaded', function() {
+      console.log("DOM fully loaded and parsed");
+      
+      // Load saved values
+      loadSavedData();
+      
+      // Initialize ATIS options
+      initAtisOptions();
+      
+      // Set up event listeners
+      setupEventListeners();
+    });
+
+    // ATIS Modal variables
+    const atisModal = document.getElementById('atisModal');
+    let currentAtisField = null;
+    let currentAtisType = null; // 'dep' or 'arr'
+
+    function setupEventListeners() {
+      console.log("Setting up event listeners");
+      
+      // ATIS field click handlers
+      document.getElementById('depAtis').addEventListener('click', function() {
+        console.log("DEP ATIS clicked");
+        currentAtisField = this;
+        currentAtisType = 'dep';
+        document.getElementById('atisModalTitle').textContent = 'DEPARTURE ATIS';
+        resetAtisModal();
+        loadAtisData('depAtis');
+        atisModal.style.display = 'flex';
+      });
+      
+      document.getElementById('arrAtis').addEventListener('click', function() {
+        console.log("ARR ATIS clicked");
+        currentAtisField = this;
+        currentAtisType = 'arr';
+        document.getElementById('atisModalTitle').textContent = 'ARRIVAL ATIS';
+        resetAtisModal();
+        loadAtisData('arrAtis');
+        atisModal.style.display = 'flex';
+      });
+
+      // Modal close handlers
+      document.querySelector('.atis-close').addEventListener('click', closeAtisModal);
+      document.getElementById('atisCancel').addEventListener('click', closeAtisModal);
+      
+      // ATIS save handler
+      document.getElementById('atisSave').addEventListener('click', function() {
+        console.log("Save ATIS clicked");
+        saveAtisData();
+      });
+      
+      // Form submit handler
+      document.getElementById('flightForm').addEventListener('submit', function(e) {
+        e.preventDefault();
+        console.log("Form submitted");
+        saveFlight();
+      });
+      
+      // Automatic calculations
+      document.getElementById('offChocks').addEventListener('change', calculateBlockTime);
+      document.getElementById('onChocks').addEventListener('change', calculateBlockTime);
+      document.getElementById('landing').addEventListener('change', calculateFlightTime);
+      document.getElementById('takeoff').addEventListener('change', calculateFlightTime);
+      document.getElementById('afob').addEventListener('input', calculateFuelBurn);
+      document.getElementById('fob').addEventListener('input', calculateFuelBurn);
+
+      // VRB wind selection handler
+      document.querySelector('.option-item[data-value="VRB"]').addEventListener('click', function() {
+        document.getElementById('vrbWindContainer').classList.toggle('active', this.classList.contains('selected'));
+      });
+    }
+
+    function resetAtisModal() {
+      // Clear all selections
+      document.querySelectorAll('.option-item.selected').forEach(item => {
+        item.classList.remove('selected');
+      });
+      document.querySelectorAll('.letter-option.selected').forEach(item => {
+        item.classList.remove('selected');
+      });
+      
+      // Reset input fields
+      document.getElementById('cloudBase').value = '';
+      document.getElementById('atisRemarks').value = '';
+      document.getElementById('vrbFrom').value = '';
+      document.getElementById('vrbTo').value = '';
+      document.getElementById('vrbWindContainer').classList.remove('active');
+    }
+
+    function closeAtisModal() {
+      console.log("Closing ATIS modal");
+      atisModal.style.display = 'none';
+    }
+    
+    function loadAtisData(fieldId) {
+      const savedData = localStorage.getItem(`atis_${fieldId}`);
+      if (savedData) {
+        const atisData = JSON.parse(savedData);
+        
+        // Set letter
+        if (atisData.letter) {
+          const letterOption = document.querySelector(`.letter-option[data-value="${atisData.letter}"]`);
+          if (letterOption) {
+            letterOption.classList.add('selected');
+          }
+        }
+        
+        // Set time
+        if (atisData.time) {
+          const [hours, minutes] = atisData.time.split(':');
+          if (hours && minutes) {
+            // Hour tens (0-2)
+            if (hours.length === 2) {
+              const hourTens = hours[0];
+              const hourOnes = hours[1];
+              const minuteTens = minutes[0];
+              const minuteOnes = minutes[1];
+              
+              // Select hour tens
+              document.querySelectorAll('[data-group="hour-tens"] .option-item').forEach(item => {
+                item.classList.toggle('selected', item.dataset.value === hourTens);
+              });
+              
+              // Select hour ones
+              document.querySelectorAll('[data-group="hour-ones"] .option-item').forEach(item => {
+                item.classList.toggle('selected', item.dataset.value === hourOnes);
+              });
+              
+              // Select minute tens
+              document.querySelectorAll('[data-group="minute-tens"] .option-item').forEach(item => {
+                item.classList.toggle('selected', item.dataset.value === minuteTens);
+              });
+              
+              // Select minute ones
+              document.querySelectorAll('[data-group="minute-ones"] .option-item').forEach(item => {
+                item.classList.toggle('selected', item.dataset.value === minuteOnes);
+              });
+            }
+          }
+        }
+        
+        // Set runway
+        if (atisData.runway) {
+          const rwyMatch = atisData.runway.match(/^(\d)(\d)([LCR]?)$/);
+          if (rwyMatch) {
+            const first = rwyMatch[1];
+            const second = rwyMatch[2];
+            const suffix = rwyMatch[3];
+            
+            // Select first digit
+            document.querySelectorAll('[data-group="rwy-first"] .option-item').forEach(item => {
+              item.classList.toggle('selected', item.dataset.value === first);
+            });
+            
+            // Select second digit
+            document.querySelectorAll('[data-group="rwy-second"] .option-item').forEach(item => {
+              item.classList.toggle('selected', item.dataset.value === second);
+            });
+            
+            // Select suffix
+            if (suffix) {
+              document.querySelectorAll('[data-group="rwy-suffix"] .option-item').forEach(item => {
+                item.classList.toggle('selected', item.dataset.value === suffix);
+              });
+            }
+          }
+        }
+        
+        // Set wind
+        if (atisData.wind) {
+          if (atisData.wind === 'CALM') {
+            document.querySelector('.option-item[data-value="CALM"]').classList.add('selected');
+            document.querySelector('.option-item[data-value="VRB"]').classList.remove('selected');
+            document.getElementById('vrbWindContainer').classList.remove('active');
+          } else if (atisData.wind.startsWith('VRB')) {
+            document.querySelector('.option-item[data-value="VRB"]').classList.add('selected');
+            document.querySelector('.option-item[data-value="CALM"]').classList.remove('selected');
+            document.getElementById('vrbWindContainer').classList.add('active');
+            
+            // Parse VRB wind range
+            const vrbMatch = atisData.wind.match(/VRB(\d+)V(\d+)/);
+            if (vrbMatch) {
+              document.getElementById('vrbFrom').value = vrbMatch[1];
+              document.getElementById('vrbTo').value = vrbMatch[2];
+            }
+          } else {
+            const windMatch = atisData.wind.match(/^(\d{3})\/(\d+)(KT|MPS)$/);
+            if (windMatch) {
+              const degrees = windMatch[1];
+              const speed = windMatch[2];
+              
+              // Set wind direction (new grouped buttons)
+              const hundreds = degrees.substring(0, 1) + '00';
+              const tens = degrees.substring(1, 2) + '0';
+              const ones = degrees.substring(2, 3);
+              
+              document.querySelectorAll('[data-group="wind-hundreds"] .option-item').forEach(item => {
+                item.classList.toggle('selected', item.dataset.value === hundreds);
+              });
+              
+              document.querySelectorAll('[data-group="wind-tens"] .option-item').forEach(item => {
+                item.classList.toggle('selected', item.dataset.value === tens);
+              });
+              
+              document.querySelectorAll('[data-group="wind-ones"] .option-item').forEach(item => {
+                item.classList.toggle('selected', item.dataset.value === ones);
+              });
+              
+              // Set wind speed (new grouped buttons)
+              const speedTens = Math.floor(parseInt(speed) / 10) * 10;
+              const speedOnes = parseInt(speed) % 10;
+              
+              document.querySelectorAll('[data-group="wind-speed-tens"] .option-item').forEach(item => {
+                item.classList.toggle('selected', parseInt(item.dataset.value) === speedTens);
+              });
+              
+              document.querySelectorAll('[data-group="wind-speed-ones"] .option-item').forEach(item => {
+                item.classList.toggle('selected', parseInt(item.dataset.value) === speedOnes);
+              });
+              
+              // Set wind unit
+              document.getElementById('windUnit').value = windMatch[3];
+            }
+          }
+        }
+        
+        // Set visibility
+        if (atisData.visibility) {
+          document.querySelectorAll('[data-group="visibility"] .option-item').forEach(item => {
+            item.classList.toggle('selected', item.dataset.value === atisData.visibility);
+          });
+        }
+        
+        // Set weather
+        if (atisData.weather) {
+          document.querySelectorAll('[data-group="weather"] .option-item').forEach(item => {
+            item.classList.toggle('selected', item.dataset.value === atisData.weather);
+          });
+        }
+        
+        // Set clouds
+        if (atisData.clouds) {
+          const cloudsMatch = atisData.clouds.match(/^([A-Z]+)(\d+)$/);
+          if (cloudsMatch) {
+            const type = cloudsMatch[1];
+            const base = cloudsMatch[2];
+            
+            document.querySelectorAll('[data-group="clouds"] .option-item').forEach(item => {
+              item.classList.toggle('selected', item.dataset.value === type);
+            });
+            
+            document.getElementById('cloudBase').value = base;
+          }
+        }
+        
+        // Set temperature
+        if (atisData.temp) {
+          const [temp, dew] = atisData.temp.split('/');
+          if (temp) {
+            const tempNum = parseInt(temp);
+            if (!isNaN(tempNum)) {
+              const tens = Math.floor(tempNum / 10) * 10;
+              const ones = tempNum % 10;
+              
+              // Select tens
+              document.querySelectorAll('[data-group="temp-tens"] .option-item').forEach(item => {
+                item.classList.toggle('selected', parseInt(item.dataset.value) === tens);
+              });
+              
+              // Select ones
+              document.querySelectorAll('[data-group="temp-ones"] .option-item').forEach(item => {
+                item.classList.toggle('selected', parseInt(item.dataset.value) === ones);
+              });
+            }
+          }
+          
+          if (dew) {
+            const dewNum = parseInt(dew);
+            if (!isNaN(dewNum)) {
+              const tens = Math.floor(dewNum / 10) * 10;
+              const ones = dewNum % 10;
+              
+              // Select tens
+              document.querySelectorAll('[data-group="dew-tens"] .option-item').forEach(item => {
+                item.classList.toggle('selected', parseInt(item.dataset.value) === tens);
+              });
+              
+              // Select ones
+              document.querySelectorAll('[data-group="dew-ones"] .option-item').forEach(item => {
+                item.classList.toggle('selected', parseInt(item.dataset.value) === ones);
+              });
+            }
+          }
+        }
+        
+        // Set QNH
+        if (atisData.qnh) {
+          const qnhNum = parseInt(atisData.qnh);
+          if (!isNaN(qnhNum)) {
+            const hundreds = Math.floor(qnhNum / 100) * 100;
+            const remainder = qnhNum % 100;
+            const tens = Math.floor(remainder / 10) * 10;
+            const ones = remainder % 10;
+            
+            // Select hundreds
+            document.querySelectorAll('[data-group="qnh-hundreds"] .option-item').forEach(item => {
+              item.classList.toggle('selected', parseInt(item.dataset.value) === hundreds);
+            });
+            
+            // Select tens
+            document.querySelectorAll('[data-group="qnh-tens"] .option-item').forEach(item => {
+              item.classList.toggle('selected', parseInt(item.dataset.value) === tens);
+            });
+            
+            // Select ones
+            document.querySelectorAll('[data-group="qnh-ones"] .option-item').forEach(item => {
+              item.classList.toggle('selected', parseInt(item.dataset.value) === ones);
+            });
+          }
+        }
+        
+        // Set remarks
+        if (atisData.remarks) {
+          document.getElementById('atisRemarks').value = atisData.remarks;
+        }
+      }
+    }
+    
+    function saveAtisData() {
+      console.log("Saving ATIS data");
+      
+      // Get selected values
+      const letter = document.querySelector('.letter-option.selected')?.textContent || 'A';
+      
+      // Time
+      const hourTens = document.querySelector('[data-group="hour-tens"] .option-item.selected')?.dataset.value || '0';
+      const hourOnes = document.querySelector('[data-group="hour-ones"] .option-item.selected')?.dataset.value || '0';
+      const minuteTens = document.querySelector('[data-group="minute-tens"] .option-item.selected')?.dataset.value || '0';
+      const minuteOnes = document.querySelector('[data-group="minute-ones"] .option-item.selected')?.dataset.value || '0';
+      const time = `${hourTens}${hourOnes}:${minuteTens}${minuteOnes}`;
+      
+      // Runway
+      const rwyFirst = document.querySelector('[data-group="rwy-first"] .option-item.selected')?.dataset.value || '0';
+      const rwySecond = document.querySelector('[data-group="rwy-second"] .option-item.selected')?.dataset.value || '0';
+      const rwySuffix = document.querySelector('[data-group="rwy-suffix"] .option-item.selected')?.dataset.value || '';
+      const runway = rwyFirst + rwySecond + rwySuffix;
+      
+      // Wind
+      let wind = '270/10KT';
+      const calmSelected = document.querySelector('.option-item[data-value="CALM"].selected');
+      const vrbSelected = document.querySelector('.option-item[data-value="VRB"].selected');
+      
+      if (calmSelected) {
+        wind = 'CALM';
+      } else if (vrbSelected) {
+        const vrbFrom = document.getElementById('vrbFrom').value || '180';
+        const vrbTo = document.getElementById('vrbTo').value || '360';
+        wind = `VRB${vrbFrom}V${vrbTo}`;
+      } else {
+        // Get wind direction from grouped buttons
+        const hundreds = document.querySelector('[data-group="wind-hundreds"] .option-item.selected')?.dataset.value || '200';
+        const tens = document.querySelector('[data-group="wind-tens"] .option-item.selected')?.dataset.value || '70';
+        const ones = document.querySelector('[data-group="wind-ones"] .option-item.selected')?.dataset.value || '0';
+        const degrees = String(parseInt(hundreds) + parseInt(tens) + parseInt(ones)).padStart(3, '0');
+        
+        // Get wind speed from grouped buttons
+        const speedTens = parseInt(document.querySelector('[data-group="wind-speed-tens"] .option-item.selected')?.dataset.value || '10');
+        const speedOnes = parseInt(document.querySelector('[data-group="wind-speed-ones"] .option-item.selected')?.dataset.value || '0');
+        const speed = speedTens + speedOnes;
+        
+        const unit = document.getElementById('windUnit').value || 'KT';
+        wind = `${degrees}/${speed}${unit}`;
+      }
+      
+      // Visibility
+      const visibility = document.querySelector('[data-group="visibility"] .option-item.selected')?.dataset.value || '9999';
+      
+      // Weather
+      const weather = document.querySelector('[data-group="weather"] .option-item.selected')?.dataset.value || 'CAVOK';
+      
+      // Clouds
+      const cloudsType = document.querySelector('[data-group="clouds"] .option-item.selected')?.dataset.value || 'FEW';
+      const cloudBase = document.getElementById('cloudBase').value || '030';
+      const clouds = `${cloudsType}${cloudBase.padStart(3, '0')}`;
+      
+      // Temperature
+      const tempTens = parseInt(document.querySelector('[data-group="temp-tens"] .option-item.selected')?.dataset.value || '10');
+      const tempOnes = parseInt(document.querySelector('[data-group="temp-ones"] .option-item.selected')?.dataset.value || '0');
+      const temperature = tempTens + tempOnes;
+      
+      // Dewpoint
+      const dewTens = parseInt(document.querySelector('[data-group="dew-tens"] .option-item.selected')?.dataset.value || '10');
+      const dewOnes = parseInt(document.querySelector('[data-group="dew-ones"] .option-item.selected')?.dataset.value || '0');
+      const dewpoint = dewTens + dewOnes;
+      
+      // QNH
+      const qnhHundreds = parseInt(document.querySelector('[data-group="qnh-hundreds"] .option-item.selected')?.dataset.value || '1000');
+      const qnhTens = parseInt(document.querySelector('[data-group="qnh-tens"] .option-item.selected')?.dataset.value || '10');
+      const qnhOnes = parseInt(document.querySelector('[data-group="qnh-ones"] .option-item.selected')?.dataset.value || '0');
+      const qnh = qnhHundreds + qnhTens + qnhOnes;
+      
+      // Remarks
+      const remarks = document.getElementById('atisRemarks').value || 'NO REMARKS';
+      
+      // Create ATIS data object
+      const atisData = {
+        letter,
+        time,
+        runway,
+        wind,
+        visibility,
+        weather,
+        clouds,
+        temp: `${temperature}/${dewpoint}`,
+        qnh,
+        remarks
+      };
+      
+      // Add VRB wind range if applicable
+      if (vrbSelected) {
+        atisData.vrbFrom = document.getElementById('vrbFrom').value || '180';
+        atisData.vrbTo = document.getElementById('vrbTo').value || '360';
+      }
+      
+      // Generate ATIS string
+      const atisString = generateAtisString(atisData);
+      currentAtisField.value = atisString;
+      
+      // Save to localStorage
+      localStorage.setItem(`atis_${currentAtisField.id}`, JSON.stringify(atisData));
+      localStorage.setItem(currentAtisField.id, atisString);
+      
+      closeAtisModal();
+    }
+    
+    function generateAtisString(atisData) {
+      const atisParts = [];
+      
+      if (atisData.letter) atisParts.push(`INFO ${atisData.letter}`);
+      if (atisData.time) atisParts.push(`TIME ${atisData.time}Z`);
+      if (atisData.runway) atisParts.push(`RWY ${atisData.runway}`);
+      if (atisData.wind) atisParts.push(`WIND ${atisData.wind}`);
+      if (atisData.visibility) atisParts.push(`VIS ${atisData.visibility}`);
+      if (atisData.weather) atisParts.push(`WX ${atisData.weather}`);
+      if (atisData.clouds) atisParts.push(`CLD ${atisData.clouds}`);
+      if (atisData.temp) atisParts.push(`TEMP ${atisData.temp}`);
+      if (atisData.qnh) atisParts.push(`QNH ${atisData.qnh}`);
+      if (atisData.remarks) atisParts.push(`RMK ${atisData.remarks}`);
+      
+      return atisParts.join(' • ') || 'ATIS INFORMATION';
+    }
+
+    function loadSavedData() {
+      const form = document.getElementById('flightForm');
+      const elements = form.elements;
+      
+      for (let i = 0; i < elements.length; i++) {
+        const element = elements[i];
+        if (element.id) {
+          const savedValue = localStorage.getItem(element.id);
+          if (savedValue) {
+            element.value = savedValue;
+          }
+        }
+      }
+      
+      calculateBlockTime();
+      calculateFlightTime();
+      calculateFuelBurn();
+    }
+
+    function initAtisOptions() {
+      // ATIS letters (A-Z)
+      const letterOptions = document.getElementById('letterOptions');
+      for (let i = 65; i <= 90; i++) {
+        const letter = String.fromCharCode(i);
+        const option = document.createElement('div');
+        option.className = 'letter-option';
+        option.textContent = letter;
+        option.dataset.value = letter;
+        option.onclick = function() {
+          document.querySelectorAll('.letter-option').forEach(opt => {
+            opt.classList.remove('selected');
+          });
+          this.classList.add('selected');
+        };
+        letterOptions.appendChild(option);
+      }
+      
+      // Set up option selection for all option items with toggle behavior
+      document.querySelectorAll('.option-item').forEach(item => {
+        item.onclick = function() {
+          const group = this.closest('[data-group]');
+          if (group) {
+            const groupName = group.dataset.group;
+            
+            // For groups where only one can be selected
+            if (groupName === 'visibility' || groupName === 'weather' || groupName === 'clouds' || 
+                groupName === 'remarks' || groupName === 'wind-type') {
+              group.querySelectorAll('.option-item').forEach(opt => {
+                opt.classList.remove('selected');
+              });
+              this.classList.add('selected');
+              
+              // Special handling for VRB wind
+              if (groupName === 'wind-type' && this.dataset.value === 'VRB') {
+                document.getElementById('vrbWindContainer').classList.add('active');
+              } else if (groupName === 'wind-type') {
+                document.getElementById('vrbWindContainer').classList.remove('active');
+              }
+            } else {
+              // For numeric groups where we can have one from each subgroup
+              group.querySelectorAll('.option-item').forEach(opt => {
+                opt.classList.remove('selected');
+              });
+              this.classList.add('selected');
+            }
+          }
+        };
+      });
+    }
+
+    function calculateBlockTime() {
+      const onChocks = document.getElementById('onChocks').value;
+      const offChocks = document.getElementById('offChocks').value;
+      
+      if (onChocks && offChocks) {
+        const diffMs = new Date(onChocks) - new Date(offChocks);
+        const hours = Math.floor(diffMs / (1000 * 60 * 60));
+        const minutes = Math.floor((diffMs % (1000 * 60 * 60)) / (1000 * 60));
+        document.getElementById('blockTime').value = `${hours}h ${minutes}m`;
+      }
+    }
+
+    function calculateFlightTime() {
+      const takeoff = document.getElementById('takeoff').value;
+      const landing = document.getElementById('landing').value;
+      
+      if (takeoff && landing) {
+        const diffMs = new Date(landing) - new Date(takeoff);
+        const hours = Math.floor(diffMs / (1000 * 60 * 60));
+        const minutes = Math.floor((diffMs % (1000 * 60 * 60)) / (1000 * 60));
+        document.getElementById('flightTime').value = `${hours}h ${minutes}m`;
+      }
+    }
+
+    function calculateFuelBurn() {
+      const fob = parseFloat(document.getElementById('fob').value) || 0;
+      const afob = parseFloat(document.getElementById('afob').value) || 0;
+      document.getElementById('burn').value = (fob - afob).toFixed(1);
+    }
+
+    function saveFlight() {
+      // Clear localStorage
+      const form = document.getElementById('flightForm');
+      const elements = form.elements;
+      
+      for (let i = 0; i < elements.length; i++) {
+        const element = elements[i];
+        if (element.id) {
+          localStorage.removeItem(element.id);
+        }
+      }
+      
+      // Clear ATIS data
+      localStorage.removeItem('atis_depAtis');
+      localStorage.removeItem('atis_arrAtis');
+      localStorage.removeItem('fob');
+      localStorage.removeItem('flightNumber');
+localStorage.removeItem('offChocks');
+localStorage.removeItem('onChocks');
+localStorage.removeItem('blockTime');
+localStorage.removeItem('takeoff');
+localStorage.removeItem('landing');
+localStorage.removeItem('flightTime');
+localStorage.removeItem('fob');
+localStorage.removeItem('afob');
+localStorage.removeItem('burn');
+localStorage.removeItem('clearance');
+
+      // Reset form
+      form.reset();
+      
+
+    }
+
+    document.addEventListener('DOMContentLoaded', function () {
+  const fobInput = document.getElementById('fob');
+  const clearanceInput= document.getElementById('clearance');
+const takeoffInput = document.getElementById('takeoff');
+const landingInput = document.getElementById('landing');
+const offChocksInput = document.getElementById('offChocks');
+const onChocksInput = document.getElementById('onChocks');
+
+  // Cargar el valor guardado al iniciar la página
+  const savedFob = localStorage.getItem('fob');
+  if (savedFob !== null) {
+    fobInput.value = savedFob;
+  }
+    const savedClearance = localStorage.getItem('clearance');
+  if (savedClearance !== null) {
+    clearanceInput.value = savedClearance;
+  }
+
+  // Guardar cada vez que el valor cambie
+  fobInput.addEventListener('input', function () {
+    localStorage.setItem('fob', fobInput.value);
+  });
+});
+const savedTakeoff = localStorage.getItem('takeoff');
+if (savedTakeoff !== null) {
+  takeoffInput.value = savedTakeoff;
+}
+
+takeoffInput.addEventListener('input', function () {
+  localStorage.setItem('takeoff', takeoffInput.value);
+});
+
+const savedLanding = localStorage.getItem('landing');
+if (savedLanding !== null) {
+  landingInput.value = savedLanding;
+}
+
+landingInput.addEventListener('input', function () {
+  localStorage.setItem('landing', landingInput.value);
+});
+
+const savedOffChocks = localStorage.getItem('offChocks');
+if (savedOffChocks !== null) {
+  offChocksInput.value = savedOffChocks;
+}
+
+offChocksInput.addEventListener('input', function () {
+  localStorage.setItem('offChocks', offChocksInput.value);
+});
+
+const savedOnChocks = localStorage.getItem('onChocks');
+if (savedOnChocks !== null) {
+  onChocksInput.value = savedOnChocks;
+}
+
+onChocksInput.addEventListener('input', function () {
+  localStorage.setItem('onChocks', onChocksInput.value);
+});
+
+  </script>
+</body>
+</html>
